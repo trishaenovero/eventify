@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us - Eventify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <i class="fa-solid fa-calendar-star"></i> Event<span>ify</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html" class="active">About</a>
+        <a href="events.html">Events</a>
+        <a href="contact.html">Contact</a>
+        <div class="nav-auth">
+          <a href="login.html" class="btn btn-outline">Login</a>
+          <a href="signup.html" class="btn btn-primary">Sign Up</a>
+        </div>
+      </nav>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Page Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <h1>About Eventify</h1>
+        <p>Empowering event enthusiasts, students, and professionals to discover, connect, and experience extraordinary moments effortlessly.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Our Story & Mission Section -->
+  <section class="container">
+    <div class="section-header">
+      <div class="section-title">
+        <h2>Our Story & Mission</h2>
+        <p>Revolutionizing how people find and attend events</p>
+      </div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-book-open"></i></div>
+        <h3>Our Story</h3>
+        <p>Founded as an academic final project for Web Development, Eventify was built to solve the fragmentation in event discovery. We envisioned a centralized platform with a sleek dark aesthetic where anyone can find and reserve tickets in seconds.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-bullseye"></i></div>
+        <h3>Our Mission</h3>
+        <p>To bridge the gap between event organizers and attendees by delivering an intuitive, reliable, and visually captivating discovery and ticket reservation portal that requires no complex backend overhead.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-eye"></i></div>
+        <h3>Our Vision</h3>
+        <p>To become the benchmark standard for academic front-end web applications, demonstrating exceptional UI/UX design, responsive layouts, and robust Vanilla JavaScript interactivity.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Our Services & Why Eventify -->
+  <section class="container">
+    <div class="section-header">
+      <div class="section-title">
+        <h2>Why Eventify?</h2>
+        <p>What sets our platform apart from the rest</p>
+      </div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+        <h3>Lightning Fast Discovery</h3>
+        <p>Dynamic category filters, instant keyword search, and date pickers let you zero in on your preferred event immediately.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <h3>Simulated Security</h3>
+        <p>Robust client-side validation for account registration, secure credential matching, and safe reservation confirmation flows.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+        <h3>Fully Responsive</h3>
+        <p>Optimized for desktop computers, laptops, tablets, and mobile phones with seamless fluid grid layouts.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="logo">
+            <i class="fa-solid fa-calendar-star"></i> Event<span>ify</span>
+          </a>
+          <p>Discover. Register. Experience. Your premier academic event management platform.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Categories</h4>
+          <ul>
+            <li><a href="events.html?category=Concerts">Concerts</a></li>
+            <li><a href="events.html?category=Technology">Technology</a></li>
+            <li><a href="events.html?category=Workshops">Workshops</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Info</h4>
+          <p><i class="fa-solid fa-location-dot"></i> IT Park, Cebu City, Philippines</p>
+          <p><i class="fa-solid fa-envelope"></i> support@eventify.edu</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 EVENTIFY. Academic Web Development Final Project. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/main.js"></script>
+</body>
+</html>

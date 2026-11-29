@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Details - Eventify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .details-banner {
+      width: 100%;
+      height: 400px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 2.5rem;
+      border: 1px solid var(--border-color);
+      position: relative;
+    }
+    .details-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .details-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 3rem;
+      align-items: start;
+    }
+    .details-sidebar {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 2rem;
+      position: sticky;
+      top: 6rem;
+    }
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+    .info-row i {
+      color: var(--highlight);
+      font-size: 1.15rem;
+      width: 24px;
+      text-align: center;
+    }
+    .reminders-box {
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px solid var(--border-hover);
+      border-radius: var(--radius-sm);
+      padding: 1.5rem;
+      margin-top: 2rem;
+    }
+    .reminders-box h4 {
+      color: var(--highlight);
+      margin-bottom: 0.75rem;
+      font-size: 1.05rem;
+    }
+    .reminders-box ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    @media (max-width: 900px) {
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+      .details-banner {
+        height: 280px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <i class="fa-solid fa-calendar-star"></i> Event<span>ify</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="events.html" class="active">Events</a>
+        <a href="contact.html">Contact</a>
+        <div class="nav-auth">
+          <a href="login.html" class="btn btn-outline">Login</a>
+          <a href="signup.html" class="btn btn-primary">Sign Up</a>
+        </div>
+      </nav>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Event Details Container -->
+  <section class="container" style="padding-top: 8rem;" id="eventDetailsContainer">
+    <!-- Populated dynamically via events.js -->
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="logo">
+            <i class="fa-solid fa-calendar-star"></i> Event<span>ify</span>
+          </a>
+          <p>Discover. Register. Experience. Your premier academic event management platform.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Categories</h4>
+          <ul>
+            <li><a href="events.html?category=Concerts">Concerts</a></li>
+            <li><a href="events.html?category=Technology">Technology</a></li>
+            <li><a href="events.html?category=Workshops">Workshops</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Info</h4>
+          <p><i class="fa-solid fa-location-dot"></i> IT Park, Cebu City, Philippines</p>
+          <p><i class="fa-solid fa-envelope"></i> support@eventify.edu</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 EVENTIFY. Academic Web Development Final Project. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/main.js"></script>
+  <script src="js/events.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initEventDetailsPage();
+    });
+  </script>
+</body>
+</html>

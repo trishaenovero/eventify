@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eventify - Discover Events, Create Memories</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <i class="fa-solid fa-calendar-star"></i> Event<span>ify</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" class="active">Home</a>
+        <a href="about.html">About</a>
+        <a href="events.html">Events</a>
+        <a href="contact.html">Contact</a>
+        <div class="nav-auth">
+          <a href="login.html" class="btn btn-outline">Login</a>
+          <a href="signup.html" class="btn btn-primary">Sign Up</a>
+        </div>
+      </nav>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <h1>Discover Events. Create Memories.</h1>
+        <p>Your ultimate platform to explore unforgettable concerts, cutting-edge technology seminars, creative workshops, and festivals tailored for you.</p>
+        <div class="hero-buttons">
+          <a href="events.html" class="btn btn-primary"><i class="fa-solid fa-compass"></i> Explore Events</a>
+          <a href="about.html" class="btn btn-secondary"><i class="fa-solid fa-circle-info"></i> Learn More</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Events Section -->
+  <section class="container">
+    <div class="section-header">
+      <div class="section-title">
+        <h2>Featured Events</h2>
+        <p>Hand-picked experiences happening soon</p>
+      </div>
+      <a href="events.html" class="btn btn-outline">View All Events <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+
+    <!-- Dynamically loaded featured events grid -->
+    <div class="events-grid" id="featuredEventsGrid">
+      <!-- Event cards will be populated via JavaScript -->
+    </div>
+  </section>
+
+  <!-- Popular Categories Section -->
+  <section class="container">
+    <div class="section-header">
+      <div class="section-title">
+        <h2>Popular Categories</h2>
+        <p>Browse events by your specific interests</p>
+      </div>
+    </div>
+    <div class="categories-grid">
+      <div class="category-card" onclick="location.href='events.html?category=Concerts'">
+        <div class="category-icon"><i class="fa-solid fa-music"></i></div>
+        <h3>Concerts</h3>
+      </div>
+      <div class="category-card" onclick="location.href='events.html?category=Technology'">
+        <div class="category-icon"><i class="fa-solid fa-microchip"></i></div>
+        <h3>Technology</h3>
+      </div>
+      <div class="category-card" onclick="location.href='events.html?category=Workshops'">
+        <div class="category-icon"><i class="fa-solid fa-chalkboard-user"></i></div>
+        <h3>Workshops</h3>
+      </div>
+      <div class="category-card" onclick="location.href='events.html?category=Festivals'">
+        <div class="category-icon"><i class="fa-solid fa-champagne-glasses"></i></div>
+        <h3>Festivals</h3>
+      </div>
+      <div class="category-card" onclick="location.href='events.html?category=Sports'">
+        <div class="category-icon"><i class="fa-solid fa-basketball"></i></div>
+        <h3>Sports</h3>
+      </div>
+      <div class="category-card" onclick="location.href='events.html?category=Education'">
+        <div class="category-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+        <h3>Education</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose Eventify Section -->
+  <section class="container">
+    <div class="section-header">
+      <div class="section-title">
+        <h2>Why Choose Eventify</h2>
+        <p>Built for seamless discovery and reservation</p>
+      </div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+        <h3>Discover Exciting Events</h3>
+        <p>Explore a curated list of concerts, conferences, and festivals happening around your area.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-ticket"></i></div>
+        <h3>Easy Ticket Reservations</h3>
+        <p>Book Regular or VIP passes instantly with our simulated real-time calculation system.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-calendar-check"></i></div>
+        <h3>Organized Information</h3>
+        <p>Access accurate schedules, venue details, organizer information, and crucial reminders.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+        <h3>Convenient Registration</h3>
+        <p>Fast, user-friendly booking experience designed specifically for students and young professionals.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call-to-Action Section -->
+  <div class="container">
+    <div class="cta-banner">
+      <h2>Your Next Experience Starts Here.</h2>
+      <p>Join thousands of event enthusiasts discovering unforgettable moments every single day.</p>
+      <a href="events.html" class="btn btn-primary"><i class="fa-solid fa-rocket"></i> Explore All Events</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="logo">
+            <i class="fa-solid fa-calendar-star"></i> Event<span>ify</span>
+          </a>
+          <p>Eventify is the premier academic web development project providing a seamless event discovery and ticket reservation platform.</p>
+          <div class="social-icons">
+            <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Categories</h4>
+          <ul>
+            <li><a href="events.html?category=Concerts">Concerts</a></li>
+            <li><a href="events.html?category=Technology">Technology</a></li>
+            <li><a href="events.html?category=Workshops">Workshops</a></li>
+            <li><a href="events.html?category=Sports">Sports</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Info</h4>
+          <p><i class="fa-solid fa-location-dot"></i> IT Park, Cebu City, Philippines</p>
+          <p><i class="fa-solid fa-envelope"></i> support@eventify.edu</p>
+          <p><i class="fa-solid fa-phone"></i> +63 (912) 345-6789</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 EVENTIFY. Academic Web Development Final Project. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JavaScript Scripts -->
+  <script src="js/main.js"></script>
+  <script src="js/events.js"></script>
+  <script>
+    // Render featured events on home page
+    document.addEventListener('DOMContentLoaded', () => {
+      renderFeaturedEvents();
+    });
+  </script>
+</body>
+</html>

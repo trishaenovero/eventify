@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - Eventify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="auth-page">
+
+  <div class="auth-container">
+    <div class="auth-header">
+      <a href="index.html" class="logo">
+        <i class="fa-solid fa-calendar-star"></i> Event<span>ify</span>
+      </a>
+      <h1>Create Account</h1>
+      <p>Join Eventify to explore and reserve event tickets</p>
+    </div>
+
+    <form id="signupForm">
+      <div class="form-group" id="signupNameGroup">
+        <label class="form-label" for="signupName">Full Name</label>
+        <input type="text" id="signupName" class="form-control" placeholder="Enter your full name">
+        <div class="error-message">Full name is required.</div>
+      </div>
+
+      <div class="form-group" id="signupUsernameGroup">
+        <label class="form-label" for="signupUsername">Username</label>
+        <input type="text" id="signupUsername" class="form-control" placeholder="Choose a username">
+        <div class="error-message">Username is required or already taken.</div>
+      </div>
+
+      <div class="form-group" id="signupEmailGroup">
+        <label class="form-label" for="signupEmail">Email Address</label>
+        <input type="email" id="signupEmail" class="form-control" placeholder="Enter your email address">
+        <div class="error-message">Please enter a valid email address.</div>
+      </div>
+
+      <div class="form-group password-group" id="signupPasswordGroup">
+        <label class="form-label" for="signupPassword">Password</label>
+        <input type="password" id="signupPassword" class="form-control" placeholder="At least 6 characters">
+        <button type="button" class="password-toggle" id="toggleSignupPassword">
+          <i class="fa-solid fa-eye" id="signupEyeIcon"></i>
+        </button>
+        <div class="error-message">Password must be at least 6 characters long.</div>
+      </div>
+
+      <div class="form-group password-group" id="signupConfirmPasswordGroup">
+        <label class="form-label" for="signupConfirmPassword">Confirm Password</label>
+        <input type="password" id="signupConfirmPassword" class="form-control" placeholder="Confirm your password">
+        <button type="button" class="password-toggle" id="toggleConfirmPassword">
+          <i class="fa-solid fa-eye" id="confirmEyeIcon"></i>
+        </button>
+        <div class="error-message">Passwords do not match.</div>
+      </div>
+
+      <div class="form-group" id="termsGroup" style="margin-bottom: 1.25rem;">
+        <label class="checkbox-label">
+          <input type="checkbox" id="termsCheckbox"> I agree to the <a href="#" style="color: var(--highlight);">Terms and Conditions</a>
+        </label>
+        <div class="error-message">You must agree to the terms and conditions.</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary auth-submit-btn">
+        <i class="fa-solid fa-user-plus"></i> Create Account
+      </button>
+
+      <div class="auth-footer-text">
+        Already have an account? <a href="login.html">Login</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

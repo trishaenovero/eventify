@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - Eventify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <i class="fa-solid fa-calendar-star"></i> Event<span>ify</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="events.html">Events</a>
+        <a href="contact.html">Contact</a>
+        <div class="nav-auth">
+          <a href="login.html" class="btn btn-outline">Login</a>
+          <a href="signup.html" class="btn btn-primary">Sign Up</a>
+        </div>
+      </nav>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <section class="container" style="padding-top: 7.5rem; padding-bottom: 4rem;">
+    <div class="profile-page-container">
+
+      <div class="temp-password-banner" id="tempPasswordBanner">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>You logged in using a <strong>temporary password</strong>. Please change it to your new password below.</span>
+      </div>
+
+      <div class="profile-header-card">
+        <div class="profile-header-left">
+          <div class="profile-big-avatar" id="profileBigAvatar">U</div>
+          <div>
+            <h1 id="profileNameDisplay" style="font-size: 1.65rem; margin-bottom: 0.2rem;">User Name</h1>
+            <p id="profileSubDisplay" style="color: var(--text-secondary); font-size: 0.92rem;">@username • email@example.com</p>
+          </div>
+        </div>
+        <a href="events.html" class="btn btn-outline">
+          <i class="fa-solid fa-compass"></i> Browse Events
+        </a>
+      </div>
+
+      <div class="profile-cards-grid">
+        <!-- Change Account Information -->
+        <div class="profile-section-card">
+          <h3><i class="fa-solid fa-user-pen"></i> Change Information</h3>
+          <form id="profileInfoForm">
+            <div class="form-group" id="profileNameGroup">
+              <label class="form-label" for="profileName">Full Name</label>
+              <input type="text" id="profileName" class="form-control" placeholder="Enter your full name">
+              <div class="error-message">Full name is required.</div>
+            </div>
+
+            <div class="form-group" id="profileUsernameGroup">
+              <label class="form-label" for="profileUsername">Username</label>
+              <input type="text" id="profileUsername" class="form-control" placeholder="Enter your username">
+              <div class="error-message">Username is required.</div>
+            </div>
+
+            <div class="form-group" id="profileEmailGroup">
+              <label class="form-label" for="profileEmail">Email Address</label>
+              <input type="email" id="profileEmail" class="form-control" placeholder="Enter your email address">
+              <div class="error-message">Please enter a valid email address.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              <i class="fa-solid fa-floppy-disk"></i> Save Changes
+            </button>
+          </form>
+        </div>
+
+        <!-- Change / Replace Temporary Password -->
+        <div class="profile-section-card">
+          <h3><i class="fa-solid fa-key"></i> Change Password</h3>
+          <form id="changePasswordForm">
+            <div class="form-group password-group" id="currentPasswordGroup">
+              <label class="form-label" for="currentPassword">Current / Temporary Password</label>
+              <input type="password" id="currentPassword" class="form-control" placeholder="Enter current or temp password">
+              <button type="button" class="password-toggle" id="toggleCurrentPassword">
+                <i class="fa-solid fa-eye" id="currentEyeIcon"></i>
+              </button>
+              <div class="error-message">Current or temporary password does not match.</div>
+            </div>
+
+            <div class="form-group password-group" id="newPasswordGroup">
+              <label class="form-label" for="newPassword">New Password</label>
+              <input type="password" id="newPassword" class="form-control" placeholder="At least 6 characters">
+              <button type="button" class="password-toggle" id="toggleNewPassword">
+                <i class="fa-solid fa-eye" id="newEyeIcon"></i>
+              </button>
+              <div class="error-message">New password must be at least 6 characters long.</div>
+            </div>
+
+            <div class="form-group password-group" id="confirmNewPasswordGroup">
+              <label class="form-label" for="confirmNewPassword">Confirm New Password</label>
+              <input type="password" id="confirmNewPassword" class="form-control" placeholder="Re-enter new password">
+              <button type="button" class="password-toggle" id="toggleConfirmNewPassword">
+                <i class="fa-solid fa-eye" id="confirmNewEyeIcon"></i>
+              </button>
+              <div class="error-message">New passwords do not match.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              <i class="fa-solid fa-shield-check"></i> Update Password
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="logo">
+            <i class="fa-solid fa-calendar-star"></i> Event<span>ify</span>
+          </a>
+          <p>Discover. Register. Experience. Your premier academic event management platform.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Categories</h4>
+          <ul>
+            <li><a href="events.html?category=Concerts">Concerts</a></li>
+            <li><a href="events.html?category=Technology">Technology</a></li>
+            <li><a href="events.html?category=Workshops">Workshops</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Info</h4>
+          <p><i class="fa-solid fa-location-dot"></i> IT Park, Cebu City, Philippines</p>
+          <p><i class="fa-solid fa-envelope"></i> support@eventify.edu</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 EVENTIFY. Academic Web Development Final Project. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

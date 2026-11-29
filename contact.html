@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - Eventify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <i class="fa-solid fa-calendar-star"></i> Event<span>ify</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="events.html">Events</a>
+        <a href="contact.html" class="active">Contact</a>
+        <div class="nav-auth">
+          <a href="login.html" class="btn btn-outline">Login</a>
+          <a href="signup.html" class="btn btn-primary">Sign Up</a>
+        </div>
+      </nav>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Page Hero -->
+  <section class="hero" style="padding-bottom: 2rem;">
+    <div class="container">
+      <div class="hero-content">
+        <h1>Get in Touch</h1>
+        <p>Have questions, feedback, or partnership proposals? Drop us a message below.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Form & Info Section -->
+  <section class="container" style="padding-top: 1rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3rem; margin-bottom: 4rem;">
+      
+      <!-- Contact Info Box -->
+      <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2.5rem;">
+        <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem;">Contact Information</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">We would love to hear from you. Reach out through any of the channels below.</p>
+        
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+          <div style="background: rgba(139,92,246,0.15); color: var(--highlight); width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="fa-solid fa-location-dot"></i></div>
+          <div>
+            <h4 style="font-size: 1rem; margin-bottom: 0.25rem;">Office Address</h4>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">IT Park, 4th Floor Innovate Tower, Cebu City, Philippines</p>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+          <div style="background: rgba(139,92,246,0.15); color: var(--highlight); width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="fa-solid fa-envelope"></i></div>
+          <div>
+            <h4 style="font-size: 1rem; margin-bottom: 0.25rem;">Email Address</h4>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">support@eventify.edu</p>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; align-items: flex-start;">
+          <div style="background: rgba(139,92,246,0.15); color: var(--highlight); width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="fa-solid fa-phone"></i></div>
+          <div>
+            <h4 style="font-size: 1rem; margin-bottom: 0.25rem;">Phone Number</h4>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">+63 (912) 345-6789</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Form -->
+      <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2.5rem;">
+        <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem;">Send Us a Message</h3>
+        <form id="contactForm">
+          <div class="form-group" id="nameGroup">
+            <label class="form-label" for="contactName">Full Name</label>
+            <input type="text" id="contactName" class="form-control" placeholder="Enter your full name">
+            <div class="error-message">Full name is required.</div>
+          </div>
+          <div class="form-group" id="emailGroup">
+            <label class="form-label" for="contactEmail">Email Address</label>
+            <input type="email" id="contactEmail" class="form-control" placeholder="Enter your email address">
+            <div class="error-message">Please enter a valid email address.</div>
+          </div>
+          <div class="form-group" id="subjectGroup">
+            <label class="form-label" for="contactSubject">Subject</label>
+            <input type="text" id="contactSubject" class="form-control" placeholder="What is this regarding?">
+            <div class="error-message">Subject is required.</div>
+          </div>
+          <div class="form-group" id="messageGroup">
+            <label class="form-label" for="contactMessage">Message</label>
+            <textarea id="contactMessage" class="form-control" rows="4" placeholder="Write your message here..."></textarea>
+            <div class="error-message">Message must be at least 10 characters long.</div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            <i class="fa-solid fa-paper-plane"></i> Send Message
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="logo">
+            <i class="fa-solid fa-calendar-star"></i> Event<span>ify</span>
+          </a>
+          <p>Discover. Register. Experience. Your premier academic event management platform.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Categories</h4>
+          <ul>
+            <li><a href="events.html?category=Concerts">Concerts</a></li>
+            <li><a href="events.html?category=Technology">Technology</a></li>
+            <li><a href="events.html?category=Workshops">Workshops</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Info</h4>
+          <p><i class="fa-solid fa-location-dot"></i> IT Park, Cebu City, Philippines</p>
+          <p><i class="fa-solid fa-envelope"></i> support@eventify.edu</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 EVENTIFY. Academic Web Development Final Project. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/main.js"></script>
+  <script>
+    // Contact Form Validation Script
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      let isValid = true;
+
+      const name = document.getElementById('contactName');
+      const email = document.getElementById('contactEmail');
+      const subject = document.getElementById('contactSubject');
+      const message = document.getElementById('contactMessage');
+
+      const nameGroup = document.getElementById('nameGroup');
+      const emailGroup = document.getElementById('emailGroup');
+      const subjectGroup = document.getElementById('subjectGroup');
+      const messageGroup = document.getElementById('messageGroup');
+
+      // Reset error states
+      [nameGroup, emailGroup, subjectGroup, messageGroup].forEach(g => g.classList.remove('error'));
+
+      if (name.value.trim() === '') {
+        nameGroup.classList.add('error');
+        isValid = false;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email.value.trim())) {
+        emailGroup.classList.add('error');
+        isValid = false;
+      }
+
+      if (subject.value.trim() === '') {
+        subjectGroup.classList.add('error');
+        isValid = false;
+      }
+
+      if (message.value.trim().length < 10) {
+        messageGroup.classList.add('error');
+        isValid = false;
+      }
+
+      if (isValid) {
+        showToast('Message sent successfully! We will get back to you soon.', 'success');
+        document.getElementById('contactForm').reset();
+      } else {
+        showToast('Please fix the errors in the form.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>
