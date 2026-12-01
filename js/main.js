@@ -1,9 +1,17 @@
 /* ==========================================================================
    EVENTIFY - Main JavaScript (main.js)
-   Global UI interactions, mobile menu toggle, toast notifications, auth navbar state
+   Global UI interactions, mobile menu toggle, toast notifications, auth navbar state,
+   and customer-only floating particles & ambient glow layer
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
+  const isAdminPage = window.location.pathname.endsWith('admin.html');
+  if (isAdminPage) {
+    document.body.classList.add('admin-page');
+  } else {
+    initCustomerAmbientEffects();
+  }
+
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const navLinks = document.getElementById('navLinks');
 
@@ -23,17 +31,60 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const navbar = document.querySelector('.navbar');
   window.addEventListener('scroll', () => {
+    if (!navbar) return;
     if (window.scrollY > 50) {
-      navbar.style.backgroundColor = 'rgba(8, 11, 20, 0.95)';
-      navbar.style.boxShadow = '0 4px 20px rgba(0,0,0,0.3)';
+      navbar.style.backgroundColor = 'rgba(8, 11, 20, 0.92)';
+      navbar.style.boxShadow = '0 4px 24px rgba(139, 92, 246, 0.22)';
     } else {
-      navbar.style.backgroundColor = 'rgba(8, 11, 20, 0.85)';
+      navbar.style.backgroundColor = 'rgba(8, 11, 20, 0.78)';
       navbar.style.boxShadow = 'none';
     }
   });
 
   updateNavbarAuthState();
 });
+
+function initCustomerAmbientEffects() {
+  if (document.getElementById('customerAmbientLayer')) return;
+
+  const layer = document.createElement('div');
+  layer.id = 'customerAmbientLayer';
+  layer.className = 'customer-ambient-layer';
+  layer.setAttribute('aria-hidden', 'true');
+
+  // Soft purple/blue glowing orbs
+  layer.innerHTML = `
+    <span class="glow-orb glow-orb-purple"></span>
+    <span class="glow-orb glow-orb-blue"></span>
+    <span class="glow-orb glow-orb-violet"></span>
+  `;
+
+  // Transparent floating particles
+  const particleCount = 24;
+  for (let i = 0; i < particleCount; i++) {
+    const dot = document.createElement('span');
+    dot.className = 'floating-particle';
+
+    const size = Math.floor(Math.random() * 10) + 5; // 5px - 14px
+    const left = Math.random() * 100;
+    const duration = (Math.random() * 14 + 12).toFixed(1);
+    const delay = (Math.random() * -18).toFixed(1);
+    const drift = (Math.random() * 90 - 45).toFixed(0) + 'px';
+    const opacity = (Math.random() * 0.25 + 0.12).toFixed(2);
+
+    dot.style.width = `${size}px`;
+    dot.style.height = `${size}px`;
+    dot.style.left = `${left}%`;
+    dot.style.animationDuration = `${duration}s`;
+    dot.style.animationDelay = `${delay}s`;
+    dot.style.setProperty('--drift-x', drift);
+    dot.style.setProperty('--particle-opacity', opacity);
+
+    layer.appendChild(dot);
+  }
+
+  document.body.prepend(layer);
+}
 
 function updateNavbarAuthState() {
   const navAuthContainers = document.querySelectorAll('.nav-auth');
@@ -45,7 +96,6 @@ function updateNavbarAuthState() {
     const authDiv = nav.querySelector('.nav-auth');
 
     if (isAdminPage) {
-      // Keep only the Admin Panel link in #navLinks on admin.html
       nav.querySelectorAll('a:not(.nav-auth a)').forEach(link => {
         if (!link.getAttribute('href')?.endsWith('admin.html')) {
           link.remove();

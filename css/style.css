@@ -1,6 +1,6 @@
 /* ==========================================================================
    EVENTIFY - Main Stylesheet (style.css)
-   Theme: Premium Dark Theme with Purple/Blue Gradients
+   Theme: Premium Dark Theme with Purple/Blue Gradients & Customer Ambient Glow
    ========================================================================== */
 
 /* Google Fonts */
@@ -16,10 +16,10 @@
   --text-main: #F8FAFC;
   --text-secondary: #94A3B8;
   --border-color: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(139, 92, 246, 0.4);
+  --border-hover: rgba(139, 92, 246, 0.45);
   --transition: all 0.3s ease;
   --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 25px -5px rgba(139, 92, 246, 0.15), 0 8px 10px -6px rgba(139, 92, 246, 0.1);
+  --shadow-lg: 0 12px 30px -6px rgba(139, 92, 246, 0.28), 0 8px 16px -6px rgba(59, 130, 246, 0.18);
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -38,6 +38,126 @@ body {
   color: var(--text-main);
   line-height: 1.6;
   overflow-x: hidden;
+  position: relative;
+}
+
+/* Keep customer pages above ambient glow/particles while admin remains clean */
+body:not(.admin-page) > *:not(#customerAmbientLayer):not(.toast-container) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Customer-Only Ambient Glow & Floating Particles */
+.customer-ambient-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(95px);
+  opacity: 0.34;
+  animation: orbFloat 16s ease-in-out infinite alternate;
+}
+
+.glow-orb-purple {
+  width: 440px;
+  height: 440px;
+  top: -110px;
+  left: -90px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.75), transparent 70%);
+}
+
+.glow-orb-blue {
+  width: 480px;
+  height: 480px;
+  top: 22%;
+  right: -130px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.65), transparent 70%);
+  animation-delay: -5s;
+}
+
+.glow-orb-violet {
+  width: 420px;
+  height: 420px;
+  bottom: -120px;
+  left: 25%;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.6), transparent 70%);
+  animation-delay: -10s;
+}
+
+@keyframes orbFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(35px, -28px, 0) scale(1.1);
+  }
+}
+
+.floating-particle {
+  position: absolute;
+  bottom: -24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.65), rgba(167, 139, 250, 0.28) 55%, rgba(59, 130, 246, 0.05) 100%);
+  border: 1px solid rgba(167, 139, 250, 0.32);
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
+  opacity: var(--particle-opacity, 0.22);
+  animation: particleRise linear infinite;
+}
+
+@keyframes particleRise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--particle-opacity, 0.25);
+  }
+  85% {
+    opacity: var(--particle-opacity, 0.22);
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 30px), -110vh, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* Customer-only glowing accents on cards, hero, and buttons */
+body:not(.admin-page) .hero {
+  background:
+    radial-gradient(circle at 50% 18%, rgba(139, 92, 246, 0.28) 0%, transparent 55%),
+    radial-gradient(circle at 78% 42%, rgba(59, 130, 246, 0.18) 0%, transparent 50%);
+}
+
+body:not(.admin-page) .event-card,
+body:not(.admin-page) .category-card,
+body:not(.admin-page) .feature-card,
+body:not(.admin-page) .booking-card,
+body:not(.admin-page) .profile-section-card,
+body:not(.admin-page) .profile-header-card {
+  background: linear-gradient(155deg, rgba(20, 29, 48, 0.88), rgba(16, 22, 38, 0.82));
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(8, 11, 20, 0.45), inset 0 0 0 1px rgba(167, 139, 250, 0.08);
+}
+
+body:not(.admin-page) .event-card:hover,
+body:not(.admin-page) .category-card:hover,
+body:not(.admin-page) .feature-card:hover {
+  border-color: rgba(167, 139, 250, 0.65);
+  box-shadow: 0 14px 34px rgba(139, 92, 246, 0.34), 0 0 22px rgba(59, 130, 246, 0.2);
+}
+
+body:not(.admin-page) .btn-primary {
+  box-shadow: 0 4px 18px rgba(139, 92, 246, 0.5), 0 0 20px rgba(59, 130, 246, 0.28);
+}
+
+body:not(.admin-page) .btn-primary:hover {
+  box-shadow: 0 8px 26px rgba(139, 92, 246, 0.72), 0 0 28px rgba(59, 130, 246, 0.42);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -73,8 +193,8 @@ button, input, select, textarea {
   top: 0;
   left: 0;
   width: 100%;
-  background-color: rgba(8, 11, 20, 0.85);
-  backdrop-filter: blur(12px);
+  background-color: rgba(8, 11, 20, 0.82);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-color);
   z-index: 1000;
   transition: var(--transition);
@@ -120,6 +240,7 @@ button, input, select, textarea {
 .nav-links a:hover,
 .nav-links a.active {
   color: var(--highlight);
+  text-shadow: 0 0 12px rgba(167, 139, 250, 0.45);
 }
 
 .nav-auth {
@@ -224,7 +345,7 @@ button, input, select, textarea {
   font-weight: 700;
   line-height: 1.2;
   margin-bottom: 1.5rem;
-  background: linear-gradient(135deg, #F8FAFC 30%, var(--highlight) 100%);
+  background: linear-gradient(135deg, #F8FAFC 25%, var(--highlight) 70%, #60A5FA 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -434,7 +555,8 @@ section {
 .schedule-date-chip:hover,
 .schedule-date-chip.active {
   border-color: var(--accent-primary);
-  background: rgba(139, 92, 246, 0.14);
+  background: rgba(139, 92, 246, 0.18);
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.25);
 }
 
 /* Categories Section */
@@ -464,6 +586,7 @@ section {
   font-size: 2.5rem;
   color: var(--highlight);
   margin-bottom: 1rem;
+  filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.35));
 }
 
 .category-card h3 {
@@ -493,7 +616,7 @@ section {
 .feature-icon {
   width: 50px;
   height: 50px;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2));
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(59, 130, 246, 0.25));
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
@@ -501,6 +624,7 @@ section {
   font-size: 1.5rem;
   color: var(--highlight);
   margin-bottom: 1.5rem;
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.25);
 }
 
 .feature-card h3 {
@@ -515,14 +639,15 @@ section {
 
 /* CTA Banner */
 .cta-banner {
-  background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
-  border: 1px solid var(--border-color);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(59, 130, 246, 0.14), var(--bg-card));
+  border: 1px solid rgba(167, 139, 250, 0.3);
   border-radius: var(--radius-lg);
   padding: 4rem 2rem;
   text-align: center;
   position: relative;
   overflow: hidden;
   margin: 4rem 0;
+  box-shadow: 0 14px 40px rgba(139, 92, 246, 0.22);
 }
 
 .cta-banner h2 {
@@ -632,7 +757,7 @@ footer {
 .form-control:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.24);
 }
 
 .error-message {
