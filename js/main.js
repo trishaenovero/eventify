@@ -38,19 +38,27 @@ document.addEventListener('DOMContentLoaded', () => {
 function updateNavbarAuthState() {
   const navAuthContainers = document.querySelectorAll('.nav-auth');
   const currentUser = JSON.parse(localStorage.getItem('eventify_current_user'));
+  const isAdminPage = window.location.pathname.endsWith('admin.html');
 
-  // Ensure Admin Panel link appears in nav when an admin is logged in
   document.querySelectorAll('#navLinks').forEach(nav => {
     const existingAdminLink = nav.querySelector('a[href="admin.html"]');
     const authDiv = nav.querySelector('.nav-auth');
+
+    if (isAdminPage) {
+      // Keep only the Admin Panel link in #navLinks on admin.html
+      nav.querySelectorAll('a:not(.nav-auth a)').forEach(link => {
+        if (!link.getAttribute('href')?.endsWith('admin.html')) {
+          link.remove();
+        }
+      });
+      return;
+    }
+
     if (currentUser && currentUser.role === 'admin') {
       if (!existingAdminLink && authDiv) {
         const link = document.createElement('a');
         link.href = 'admin.html';
         link.textContent = 'Admin Panel';
-        if (window.location.pathname.endsWith('admin.html')) {
-          link.classList.add('active');
-        }
         nav.insertBefore(link, authDiv);
       }
     } else if (existingAdminLink) {
@@ -85,7 +93,7 @@ function updateNavbarAuthState() {
           localStorage.removeItem('eventify_current_user');
           showToast('Logged out successfully.', 'success');
           setTimeout(() => {
-            window.location.href = 'index.html';
+            window.location.href = isAdminPage ? 'login.html' : 'index.html';
           }, 1000);
         });
       }

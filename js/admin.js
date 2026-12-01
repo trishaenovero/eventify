@@ -1,10 +1,11 @@
 /* ==========================================================================
    EVENTIFY - Admin System JavaScript (admin.js)
-   Handles event creation/editing, slot/full status updates, reservations by category,
-   time & schedule calendar, contact message replies, and admin activity logs
+   Handles event creation/editing with photo file upload, slot/full status updates,
+   reservations by category, time & schedule calendar, contact replies, and logs
    ========================================================================== */
 
 const ADMIN_CATEGORIES = ['Concerts', 'Technology', 'Workshops', 'Festivals', 'Sports', 'Education'];
+const DEFAULT_BANNER_IMAGE = 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80';
 
 function getAdminMessages() {
   return JSON.parse(localStorage.getItem('eventify_messages')) || [];
@@ -64,12 +65,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   setupAdminTabs();
+  setupImageUploadPreview();
   setupEventForm();
   setupReservationFilter();
   setupCalendarControls();
   setupLogsControls();
 
-  // Jump to Post Event button
   const jumpBtn = document.getElementById('jumpToPostEventBtn');
   if (jumpBtn) {
     jumpBtn.addEventListener('click', () => {
@@ -81,6 +82,58 @@ document.addEventListener('DOMContentLoaded', () => {
 
   refreshAllAdminViews();
 });
+
+function setBannerPreview(src) {
+  const wrap = document.getElementById('evImagePreviewWrap');
+  const img = document.getElementById('evImagePreview');
+  const hiddenInput = document.getElementById('evImageData');
+  if (!wrap || !img || !hiddenInput) return;
+
+  if (src) {
+    hiddenInput.value = src;
+    img.src = src;
+    wrap.style.display = 'block';
+  } else {
+    hiddenInput.value = '';
+    img.src = '';
+    wrap.style.display = 'none';
+  }
+}
+
+function setupImageUploadPreview() {
+  const fileInput = document.getElementById('evImageFile');
+  const imageGroup = document.getElementById('evImageGroup');
+  if (!fileInput) return;
+
+  fileInput.addEventListener('change', () => {
+    imageGroup?.classList.remove('error');
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      imageGroup?.classList.add('error');
+      showToast('Please select a valid image file.', 'error');
+      fileInput.value = '';
+      return;
+    }
+
+    // Keep localStorage size safe (~2MB max)
+    if (file.size > 2 * 1024 * 1024) {
+      imageGroup?.classList.add('error');
+      showToast('Image file is too large. Please choose a photo under 2MB.', 'error');
+      fileInput.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setBannerPreview(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 function activateAdminTab(tabId) {
   document.querySelectorAll('.admin-tab-btn').forEach(btn => {
@@ -164,8 +217,8 @@ function resetEventForm() {
   document.getElementById('cancelEditEventBtn').style.display = 'none';
   document.getElementById('evPrice').value = '500';
   document.getElementById('evSlots').value = '100';
-  document.getElementById('evImage').value = 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80';
   document.getElementById('evOrganizer').value = 'Eventify Official';
+  setBannerPreview('');
   form.querySelectorAll('.form-group').forEach(g => g.classList.remove('error'));
 }
 
@@ -184,8 +237,9 @@ function populateEventFormForEdit(eventId) {
   document.getElementById('evVenue').value = ev.venue;
   document.getElementById('evSlots').value = ev.availableTickets;
   document.getElementById('evOrganizer').value = ev.organizer;
-  document.getElementById('evImage').value = ev.image;
   document.getElementById('evDesc').value = ev.description;
+  document.getElementById('evImageFile').value = '';
+  setBannerPreview(ev.image || '');
 
   document.getElementById('eventFormTitle').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Edit Event: ${ev.title}`;
   document.getElementById('saveEventBtn').innerHTML = '<i class="fa-solid fa-check"></i> Save Event Changes';
@@ -217,12 +271,12 @@ function setupEventForm() {
     const venueInput = document.getElementById('evVenue');
     const slotsInput = document.getElementById('evSlots');
     const organizerInput = document.getElementById('evOrganizer');
-    const imageInput = document.getElementById('evImage');
+    const imageDataVal = document.getElementById('evImageData').value.trim();
     const descInput = document.getElementById('evDesc');
 
     const groups = [
       'evTitleGroup', 'evPriceGroup', 'evDateGroup', 'evTimeGroup',
-      'evVenueGroup', 'evSlotsGroup', 'evOrganizerGroup', 'evImageGroup', 'evDescGroup'
+      'evVenueGroup', 'evSlotsGroup', 'evOrganizerGroup', 'evDescGroup'
     ].map(id => document.getElementById(id));
 
     groups.forEach(g => g?.classList.remove('error'));
@@ -257,10 +311,6 @@ function setupEventForm() {
       document.getElementById('evOrganizerGroup').classList.add('error');
       isValid = false;
     }
-    if (!imageInput.value.trim()) {
-      document.getElementById('evImageGroup').classList.add('error');
-      isValid = false;
-    }
     if (!descInput.value.trim()) {
       document.getElementById('evDescGroup').classList.add('error');
       isValid = false;
@@ -272,6 +322,9 @@ function setupEventForm() {
     }
 
     const events = getAllEvents();
+    const existingEv = editId ? events.find(item => item.id === editId) : null;
+    const finalImage = imageDataVal || (existingEv && existingEv.image) || DEFAULT_BANNER_IMAGE;
+
     const payload = {
       title: titleInput.value.trim(),
       category: categoryInput.value,
@@ -281,7 +334,7 @@ function setupEventForm() {
       venue: venueInput.value.trim(),
       availableTickets: slotsVal,
       organizer: organizerInput.value.trim(),
-      image: imageInput.value.trim(),
+      image: finalImage,
       description: descInput.value.trim()
     };
 
@@ -409,7 +462,6 @@ function renderReservationsByCategory() {
   const bookings = JSON.parse(localStorage.getItem('eventify_bookings')) || [];
   const filterCat = document.getElementById('filterReservationCategory')?.value || 'All';
 
-  // Map eventId -> category for fast lookup
   const eventCategoryMap = {};
   events.forEach(ev => {
     eventCategoryMap[ev.id] = ev.category;
@@ -525,7 +577,6 @@ function renderAdminCalendar() {
     return;
   }
 
-  // Group events by date
   const groupedByDate = {};
   events.forEach(ev => {
     if (!groupedByDate[ev.date]) groupedByDate[ev.date] = [];
