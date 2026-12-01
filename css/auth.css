@@ -1,6 +1,6 @@
 /* ==========================================================================
    EVENTIFY - Authentication Stylesheet (auth.css)
-   Used for login.html, signup.html, forgot-password.html with Galaxy Glow
+   Used for login.html, signup.html, forgot-password.html
    ========================================================================== */
 
 .auth-page {
@@ -9,8 +9,7 @@
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(circle at 25% 20%, rgba(147, 51, 234, 0.26) 0%, transparent 55%),
-    radial-gradient(circle at 75% 75%, rgba(79, 70, 229, 0.22) 0%, transparent 55%),
+    radial-gradient(circle at 50% 18%, rgba(109, 40, 217, 0.22) 0%, transparent 58%),
     var(--bg-main);
   padding: 2rem 1rem;
   position: relative;
@@ -19,15 +18,12 @@
 .auth-container {
   width: 100%;
   max-width: 440px;
-  background: linear-gradient(155deg, rgba(28, 19, 60, 0.82), rgba(15, 11, 34, 0.82)) !important;
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(216, 180, 254, 0.34);
+  background: linear-gradient(160deg, rgba(16, 11, 36, 0.92), rgba(7, 4, 18, 0.96)) !important;
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(139, 92, 246, 0.34);
   border-radius: var(--radius-lg);
-  padding: 2.5rem;
-  box-shadow:
-    0 20px 46px rgba(6, 4, 18, 0.65),
-    0 0 34px rgba(147, 51, 234, 0.32),
-    inset 0 1px 0 rgba(233, 213, 255, 0.16);
+  padding: 2.4rem;
+  box-shadow: var(--shadow-lg);
   position: relative;
   z-index: 2;
 }
@@ -39,21 +35,21 @@
 
 .auth-header .logo {
   justify-content: center;
-  margin-bottom: 1.5rem;
-  font-size: 1.75rem;
+  margin-bottom: 1.35rem;
+  font-size: 1.65rem;
 }
 
 .auth-header h1 {
-  font-size: 1.65rem;
-  margin-bottom: 0.5rem;
-  background: linear-gradient(135deg, #FFFFFF, #E9D5FF 70%, #93C5FD);
+  font-size: 1.75rem;
+  margin-bottom: 0.45rem;
+  background: linear-gradient(135deg, #FFFFFF 35%, #C4B5FD 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .auth-header p {
   color: var(--text-secondary);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
 }
 
 .password-group {
@@ -74,7 +70,7 @@
 }
 
 .password-toggle:hover {
-  color: #E9D5FF;
+  color: var(--highlight);
 }
 
 .auth-options {
@@ -82,7 +78,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.5rem;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .checkbox-label {
@@ -98,7 +94,8 @@
 }
 
 .auth-options a {
-  color: #E9D5FF;
+  color: var(--highlight);
+  font-weight: 500;
 }
 
 .auth-options a:hover {
@@ -108,8 +105,8 @@
 .auth-submit-btn {
   width: 100%;
   padding: 0.85rem;
-  font-size: 1rem;
-  margin-bottom: 1.5rem;
+  font-size: 0.96rem;
+  margin-bottom: 1.4rem;
 }
 
 .auth-footer-text {
@@ -119,7 +116,7 @@
 }
 
 .auth-footer-text a {
-  color: #E9D5FF;
+  color: var(--highlight);
   font-weight: 600;
 }
 
