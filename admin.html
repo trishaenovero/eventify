@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Eventify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <i class="fa-solid fa-calendar-star"></i> Event<span>ify</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="events.html">Events</a>
+        <a href="contact.html">Contact</a>
+        <a href="admin.html" class="active">Admin Panel</a>
+        <div class="nav-auth">
+          <a href="login.html" class="btn btn-outline">Login</a>
+          <a href="signup.html" class="btn btn-primary">Sign Up</a>
+        </div>
+      </nav>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <section class="container" style="padding-top: 7.5rem; padding-bottom: 4rem;" id="adminDashboardRoot">
+    <!-- Admin Header -->
+    <div class="admin-top-bar">
+      <div>
+        <span class="admin-role-pill"><i class="fa-solid fa-user-shield"></i> Administrator Workspace</span>
+        <h1 style="font-size: 2.15rem; margin-top: 0.4rem;">Eventify Admin Control Center</h1>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;" id="adminWelcomeSub">Manage events, ticket slots, category reservations, messages, schedules, and logs.</p>
+      </div>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <button type="button" class="btn btn-primary" id="jumpToPostEventBtn">
+          <i class="fa-solid fa-plus"></i> Post New Event
+        </button>
+        <a href="events.html" class="btn btn-outline">
+          <i class="fa-solid fa-eye"></i> View Customer Catalog
+        </a>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="admin-stats-grid" id="adminStatsGrid"></div>
+
+    <!-- Navigation Tabs -->
+    <div class="admin-tabs" id="adminTabs">
+      <button type="button" class="admin-tab-btn active" data-tab="eventsTab">
+        <i class="fa-solid fa-calendar-plus"></i> Events & Slots
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="reservationsTab">
+        <i class="fa-solid fa-layer-group"></i> Reservations by Category
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="calendarTab">
+        <i class="fa-solid fa-calendar-week"></i> Time & Schedule Calendar
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="messagesTab">
+        <i class="fa-solid fa-envelope-open-text"></i> Contact & Email Replies
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="logsTab">
+        <i class="fa-solid fa-clock-rotate-left"></i> Admin Activity Logs
+      </button>
+    </div>
+
+    <!-- TAB 1: POST / MANAGE EVENTS & FULL SLOT UPDATES -->
+    <div class="admin-tab-panel active" id="eventsTab">
+      <div class="admin-two-col">
+        <!-- Post / Edit Event Form -->
+        <div class="admin-card" id="postEventCard">
+          <h3 id="eventFormTitle"><i class="fa-solid fa-calendar-plus"></i> Post New Event</h3>
+          <form id="adminEventForm">
+            <input type="hidden" id="editEventId">
+
+            <div class="form-group" id="evTitleGroup">
+              <label class="form-label" for="evTitle">Event Title</label>
+              <input type="text" id="evTitle" class="form-control" placeholder="e.g. Cebu Developer Conference 2027">
+              <div class="error-message">Event title is required.</div>
+            </div>
+
+            <div class="admin-form-row">
+              <div class="form-group" id="evCategoryGroup">
+                <label class="form-label" for="evCategory">Category</label>
+                <select id="evCategory" class="form-control">
+                  <option value="Concerts">Concerts</option>
+                  <option value="Technology">Technology</option>
+                  <option value="Workshops">Workshops</option>
+                  <option value="Festivals">Festivals</option>
+                  <option value="Sports">Sports</option>
+                  <option value="Education">Education</option>
+                </select>
+              </div>
+
+              <div class="form-group" id="evPriceGroup">
+                <label class="form-label" for="evPrice">Regular Price (₱)</label>
+                <input type="number" id="evPrice" class="form-control" min="0" value="500">
+                <div class="error-message">Enter a valid price (0 or higher).</div>
+              </div>
+            </div>
+
+            <div class="admin-form-row">
+              <div class="form-group" id="evDateGroup">
+                <label class="form-label" for="evDate">Event Date</label>
+                <input type="date" id="evDate" class="form-control">
+                <div class="error-message">Event date is required.</div>
+              </div>
+
+              <div class="form-group" id="evTimeGroup">
+                <label class="form-label" for="evTime">Time Slot</label>
+                <input type="text" id="evTime" class="form-control" placeholder="e.g. 2:00 PM - 6:00 PM">
+                <div class="error-message">Time slot is required.</div>
+              </div>
+            </div>
+
+            <div class="admin-form-row">
+              <div class="form-group" id="evVenueGroup">
+                <label class="form-label" for="evVenue">Venue</label>
+                <input type="text" id="evVenue" class="form-control" placeholder="e.g. Ayala Center Cebu">
+                <div class="error-message">Venue is required.</div>
+              </div>
+
+              <div class="form-group" id="evSlotsGroup">
+                <label class="form-label" for="evSlots">Available Ticket Slots</label>
+                <input type="number" id="evSlots" class="form-control" min="0" value="100">
+                <div class="error-message">Enter 0 or more slots (0 = Full Slot).</div>
+              </div>
+            </div>
+
+            <div class="form-group" id="evOrganizerGroup">
+              <label class="form-label" for="evOrganizer">Organizer</label>
+              <input type="text" id="evOrganizer" class="form-control" placeholder="e.g. Eventify Official">
+              <div class="error-message">Organizer name is required.</div>
+            </div>
+
+            <div class="form-group" id="evImageGroup">
+              <label class="form-label" for="evImage">Banner Image URL</label>
+              <input type="url" id="evImage" class="form-control" placeholder="https://images.unsplash.com/...">
+              <div class="error-message">Please enter a valid image URL.</div>
+            </div>
+
+            <div class="form-group" id="evDescGroup">
+              <label class="form-label" for="evDesc">Description</label>
+              <textarea id="evDesc" class="form-control" rows="3" placeholder="Describe the event highlights and schedule..."></textarea>
+              <div class="error-message">Description is required.</div>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <button type="submit" class="btn btn-primary" style="flex: 1;" id="saveEventBtn">
+                <i class="fa-solid fa-floppy-disk"></i> Publish Event
+              </button>
+              <button type="button" class="btn btn-secondary" id="cancelEditEventBtn" style="display: none;">
+                Cancel Edit
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Existing Events & Quick Slot Management -->
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <h3><i class="fa-solid fa-sliders"></i> Manage Events & Slot Status</h3>
+            <span class="admin-mini-note">Set slots to 0 to mark Full</span>
+          </div>
+          <div id="adminEventsList" class="admin-stack-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: RESERVATIONS BY CATEGORY -->
+    <div class="admin-tab-panel" id="reservationsTab">
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <div>
+            <h3><i class="fa-solid fa-layer-group"></i> All Customer Ticket Reservations by Category</h3>
+            <p style="color: var(--text-secondary); font-size: 0.88rem;">Grouped automatically by event category so you can audit ticket sales and attendees.</p>
+          </div>
+          <select id="filterReservationCategory" class="form-control" style="max-width: 220px;">
+            <option value="All">All Categories</option>
+            <option value="Concerts">Concerts</option>
+            <option value="Technology">Technology</option>
+            <option value="Workshops">Workshops</option>
+            <option value="Festivals">Festivals</option>
+            <option value="Sports">Sports</option>
+            <option value="Education">Education</option>
+          </select>
+        </div>
+        <div id="reservationsByCategoryContainer"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: TIME & SCHEDULE CALENDAR -->
+    <div class="admin-tab-panel" id="calendarTab">
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <div>
+            <h3><i class="fa-solid fa-calendar-week"></i> Event Time & Schedule Calendar</h3>
+            <p style="color: var(--text-secondary); font-size: 0.88rem;">Pick a date or browse all scheduled dates, time slots, and remaining capacity connected to the customer catalog.</p>
+          </div>
+          <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+            <input type="date" id="adminCalendarDatePicker" class="form-control" style="width: auto;">
+            <button type="button" class="btn btn-outline" id="clearCalendarDateBtn" style="padding: 0.65rem 1rem; font-size: 0.85rem;">
+              Show All Dates
+            </button>
+          </div>
+        </div>
+        <div id="adminCalendarContainer"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: CONTACT MESSAGES & EMAIL REPLIES -->
+    <div class="admin-tab-panel" id="messagesTab">
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <div>
+            <h3><i class="fa-solid fa-envelope-open-text"></i> Customer Contact Messages & Email Replies</h3>
+            <p style="color: var(--text-secondary); font-size: 0.88rem;">Review inquiries submitted from the Contact page and reply directly via email.</p>
+          </div>
+        </div>
+        <div id="adminMessagesContainer"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: ADMIN ACTIVITY LOGS -->
+    <div class="admin-tab-panel" id="logsTab">
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <div>
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Admin Activity Logs</h3>
+            <p style="color: var(--text-secondary); font-size: 0.88rem;">Audit trail of event posts, slot updates, message replies, and system changes.</p>
+          </div>
+          <button type="button" class="btn btn-outline" id="clearLogsBtn" style="padding: 0.55rem 1rem; font-size: 0.85rem;">
+            <i class="fa-solid fa-trash"></i> Clear Logs
+          </button>
+        </div>
+        <div id="adminLogsContainer"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="logo">
+            <i class="fa-solid fa-calendar-star"></i> Event<span>ify</span>
+          </a>
+          <p>Discover. Register. Experience. Your premier academic event management platform.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Categories</h4>
+          <ul>
+            <li><a href="events.html?category=Concerts">Concerts</a></li>
+            <li><a href="events.html?category=Technology">Technology</a></li>
+            <li><a href="events.html?category=Workshops">Workshops</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Info</h4>
+          <p><i class="fa-solid fa-location-dot"></i> IT Park, Cebu City, Philippines</p>
+          <p><i class="fa-solid fa-envelope"></i> support@eventify.edu</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 EVENTIFY. Academic Web Development Final Project. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/main.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

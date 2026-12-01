@@ -1,25 +1,35 @@
 /* ==========================================================================
    EVENTIFY - Booking & Payment JavaScript (booking.js)
    Handles ticket quantity adjustment, live price calculation, online payment options, 
-   QR code proof verification, booking history storage, and e-receipt confirmation
+   QR code proof verification, slot deduction, booking history, and e-receipt
    ========================================================================== */
 
-// Save a completed booking to user's history in localStorage
 function saveBookingToHistory(receiptData) {
   const history = JSON.parse(localStorage.getItem('eventify_bookings')) || [];
-  history.unshift(receiptData); // Newest first
+  history.unshift(receiptData);
   localStorage.setItem('eventify_bookings', JSON.stringify(history));
   localStorage.setItem('eventify_last_booking', JSON.stringify(receiptData));
+
+  // Deduct reserved slots from the event in localStorage
+  const events = getAllEvents();
+  const idx = events.findIndex(ev => ev.id === receiptData.eventId);
+  if (idx !== -1) {
+    const remaining = Math.max(0, Number(events[idx].availableTickets) - Number(receiptData.quantity));
+    events[idx].availableTickets = remaining;
+    localStorage.setItem('eventify_events', JSON.stringify(events));
+  }
 }
 
-// Initialize Booking Page
 function initBookingPage() {
   const container = document.getElementById('bookingSection');
   if (!container) return;
 
-  const selectedEvent = JSON.parse(localStorage.getItem('eventify_selected_event'));
+  const storedSelected = JSON.parse(localStorage.getItem('eventify_selected_event'));
+  const latestEvent = storedSelected
+    ? (getAllEvents().find(e => e.id === storedSelected.id) || storedSelected)
+    : null;
 
-  if (!selectedEvent) {
+  if (!latestEvent) {
     container.innerHTML = `
       <div style="text-align: center; padding: 6rem 1rem;">
         <i class="fa-solid fa-triangle-exclamation" style="font-size: 3rem; color: #EF4444; margin-bottom: 1rem;"></i>
@@ -31,47 +41,53 @@ function initBookingPage() {
     return;
   }
 
-  // Pre-fill user info if logged in
+  if (Number(latestEvent.availableTickets) <= 0) {
+    container.innerHTML = `
+      <div style="text-align: center; padding: 6rem 1rem;">
+        <i class="fa-solid fa-ban" style="font-size: 3rem; color: #EF4444; margin-bottom: 1rem;"></i>
+        <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Event Full Slot</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">All ticket slots for <strong>${latestEvent.title}</strong> are currently full.</p>
+        <a href="events.html" class="btn btn-primary"><i class="fa-solid fa-compass"></i> Browse Other Events</a>
+      </div>
+    `;
+    return;
+  }
+
   const currentUser = JSON.parse(localStorage.getItem('eventify_current_user')) || {};
   const defaultName = currentUser.name || '';
   const defaultEmail = currentUser.email || '';
 
   container.innerHTML = `
     <h1 style="font-size: 2.25rem; margin-bottom: 0.5rem;">Ticket Reservation & Payment</h1>
-    <p style="color: var(--text-secondary); margin-bottom: 2.5rem;">Complete your reservation and online payment for ${selectedEvent.title}</p>
+    <p style="color: var(--text-secondary); margin-bottom: 2.5rem;">Complete your reservation and online payment for ${latestEvent.title}</p>
 
     <form id="bookingForm">
       <div class="booking-grid">
-        
-        <!-- Left Column: Summary, Tickets, Customer Info, Online Payment -->
         <div>
-          <!-- Event Mini Summary -->
           <div class="booking-card">
             <h3><i class="fa-solid fa-calendar-check"></i> Event Summary</h3>
             <div class="event-summary-mini">
-              <img src="${selectedEvent.image}" alt="${selectedEvent.title}">
+              <img src="${latestEvent.image}" alt="${latestEvent.title}">
               <div>
-                <h4 style="font-size: 1.1rem; margin-bottom: 0.25rem;">${selectedEvent.title}</h4>
-                <p style="color: var(--text-secondary); font-size: 0.9rem;"><i class="fa-solid fa-calendar-days"></i> ${formatDate(selectedEvent.date)}</p>
-                <p style="color: var(--text-secondary); font-size: 0.9rem;"><i class="fa-solid fa-location-dot"></i> ${selectedEvent.venue}</p>
+                <h4 style="font-size: 1.1rem; margin-bottom: 0.25rem;">${latestEvent.title}</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;"><i class="fa-solid fa-calendar-days"></i> ${formatDate(latestEvent.date)} • ${latestEvent.time}</p>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;"><i class="fa-solid fa-location-dot"></i> ${latestEvent.venue}</p>
               </div>
             </div>
 
-            <!-- Ticket Type Selection -->
             <label class="form-label" style="margin-bottom: 0.75rem;">Select Ticket Type</label>
             <div class="ticket-type-selector">
-              <div class="ticket-type-card active" id="ticketRegular" data-type="Regular" data-price="${selectedEvent.price}">
+              <div class="ticket-type-card active" id="ticketRegular" data-type="Regular" data-price="${latestEvent.price}">
                 <h4>Regular Pass</h4>
-                <p>₱${selectedEvent.price.toLocaleString()} / ticket</p>
+                <p>₱${Number(latestEvent.price).toLocaleString()} / ticket</p>
               </div>
-              <div class="ticket-type-card" id="ticketVIP" data-type="VIP" data-price="${selectedEvent.price + 500}">
+              <div class="ticket-type-card" id="ticketVIP" data-type="VIP" data-price="${Number(latestEvent.price) + 500}">
                 <h4>VIP Pass (+₱500)</h4>
-                <p>₱${(selectedEvent.price + 500).toLocaleString()} / ticket</p>
+                <p>₱${(Number(latestEvent.price) + 500).toLocaleString()} / ticket</p>
               </div>
             </div>
 
-            <!-- Quantity Selector -->
-            <label class="form-label">Ticket Quantity (Max: ${selectedEvent.availableTickets} available)</label>
+            <label class="form-label">Ticket Quantity (Max: ${latestEvent.availableTickets} available)</label>
             <div class="quantity-control">
               <button type="button" class="quantity-btn" id="decreaseQty"><i class="fa-solid fa-minus"></i></button>
               <span class="quantity-display" id="ticketQty">1</span>
@@ -79,7 +95,6 @@ function initBookingPage() {
             </div>
           </div>
 
-          <!-- Customer Information -->
           <div class="booking-card">
             <h3><i class="fa-solid fa-user"></i> Customer Information</h3>
             
@@ -102,7 +117,6 @@ function initBookingPage() {
             </div>
           </div>
 
-          <!-- Online Payment Method Section -->
           <div class="booking-card" style="margin-bottom: 0;">
             <h3><i class="fa-solid fa-wallet"></i> Online Payment Method</h3>
             <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.25rem;">Choose your preferred e-wallet or card to scan and pay.</p>
@@ -122,14 +136,12 @@ function initBookingPage() {
               </div>
             </div>
 
-            <!-- QR Code Box (Shows for GCash / Maya) -->
             <div class="qr-code-box active" id="qrCodeBox">
               <p style="font-size: 0.9rem; font-weight: 600; color: var(--text-main);" id="qrTitle">Scan QR Code using GCash App</p>
               <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=EVENTIFY_SIMULATED_PAYMENT_GATEWAY" alt="Payment QR Code">
               <p style="color: var(--text-secondary); font-size: 0.85rem;">Scan with your mobile wallet app and transfer exact total amount.</p>
             </div>
 
-            <!-- Payment Reference Proof Input -->
             <div class="form-group" id="bookRefProofGroup" style="margin-bottom: 0;">
               <label class="form-label" for="bookRefProof">Payment Reference / Transaction Number</label>
               <input type="text" id="bookRefProof" class="form-control" placeholder="e.g. GCash Ref: 1049283492 or Transaction ID">
@@ -138,14 +150,13 @@ function initBookingPage() {
           </div>
         </div>
 
-        <!-- Right Column: Price Calculation & Confirmation Sidebar -->
         <div>
           <div class="booking-card" style="position: sticky; top: 6rem;">
             <h3><i class="fa-solid fa-receipt"></i> Payment Summary</h3>
             
             <div class="price-summary-row">
               <span id="summaryTicketTypeLabel">Regular Ticket (x1)</span>
-              <span id="summaryBasePrice">₱${selectedEvent.price.toLocaleString()}</span>
+              <span id="summaryBasePrice">₱${Number(latestEvent.price).toLocaleString()}</span>
             </div>
             <div class="price-summary-row">
               <span>Service Fee</span>
@@ -153,7 +164,7 @@ function initBookingPage() {
             </div>
             <div class="price-summary-row total">
               <span>Total Amount</span>
-              <span id="summaryTotalPrice">₱${selectedEvent.price.toLocaleString()}</span>
+              <span id="summaryTotalPrice">₱${Number(latestEvent.price).toLocaleString()}</span>
             </div>
 
             <div style="margin-top: 2rem;">
@@ -166,17 +177,15 @@ function initBookingPage() {
             </p>
           </div>
         </div>
-
       </div>
     </form>
   `;
 
-  // Interactive Price & Quantity Logic
   let currentQty = 1;
   let selectedTicketType = 'Regular';
   let selectedPaymentMethod = 'GCash';
-  let unitPrice = selectedEvent.price;
-  const maxQty = selectedEvent.availableTickets;
+  let unitPrice = Number(latestEvent.price);
+  const maxQty = Number(latestEvent.availableTickets);
 
   const ticketRegular = document.getElementById('ticketRegular');
   const ticketVIP = document.getElementById('ticketVIP');
@@ -204,7 +213,7 @@ function initBookingPage() {
     ticketRegular.classList.add('active');
     ticketVIP.classList.remove('active');
     selectedTicketType = 'Regular';
-    unitPrice = selectedEvent.price;
+    unitPrice = Number(latestEvent.price);
     updatePrices();
   });
 
@@ -212,7 +221,7 @@ function initBookingPage() {
     ticketVIP.classList.add('active');
     ticketRegular.classList.remove('active');
     selectedTicketType = 'VIP';
-    unitPrice = selectedEvent.price + 500;
+    unitPrice = Number(latestEvent.price) + 500;
     updatePrices();
   });
 
@@ -232,7 +241,6 @@ function initBookingPage() {
     }
   });
 
-  // Payment Method Toggle
   paymentCards.forEach(card => {
     card.addEventListener('click', () => {
       paymentCards.forEach(c => c.classList.remove('active'));
@@ -248,7 +256,6 @@ function initBookingPage() {
     });
   });
 
-  // Form Submission & Receipt Generation
   const bookingForm = document.getElementById('bookingForm');
   bookingForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -292,11 +299,13 @@ function initBookingPage() {
       return;
     }
 
-    // Generate unique booking reference & payment timestamp
     const bookingRef = 'EVT-2026-' + Math.floor(100000 + Math.random() * 900000);
     const totalAmount = unitPrice * currentQty;
     const now = new Date();
-    const paymentTimestamp = now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const paymentTimestamp =
+      now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) +
+      ' ' +
+      now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
     const loggedUser = JSON.parse(localStorage.getItem('eventify_current_user'));
 
@@ -304,12 +313,13 @@ function initBookingPage() {
       reference: bookingRef,
       userId: loggedUser ? loggedUser.id : null,
       accountEmail: loggedUser ? loggedUser.email.toLowerCase() : email.value.trim().toLowerCase(),
-      eventId: selectedEvent.id,
-      eventName: selectedEvent.title,
-      eventDate: selectedEvent.date,
-      eventTime: selectedEvent.time,
-      eventVenue: selectedEvent.venue,
-      eventImage: selectedEvent.image,
+      eventId: latestEvent.id,
+      category: latestEvent.category,
+      eventName: latestEvent.title,
+      eventDate: latestEvent.date,
+      eventTime: latestEvent.time,
+      eventVenue: latestEvent.venue,
+      eventImage: latestEvent.image,
       customerName: name.value.trim(),
       customerEmail: email.value.trim(),
       customerPhone: phone.value.trim(),
@@ -331,12 +341,10 @@ function initBookingPage() {
   });
 }
 
-// Initialize Receipt Confirmation Page (confirmation.html)
 function initConfirmationPage() {
   const container = document.getElementById('confirmationContainer');
   if (!container) return;
 
-  // Support opening a specific receipt from Profile History via ?ref=EVT-2026-XXXXXX
   const urlParams = new URLSearchParams(window.location.search);
   const refParam = urlParams.get('ref');
 
@@ -362,7 +370,6 @@ function initConfirmationPage() {
   }
 
   container.innerHTML = `
-    <!-- Header Icon -->
     <div class="success-icon">
       <i class="fa-solid fa-receipt"></i>
     </div>
@@ -374,12 +381,10 @@ function initConfirmationPage() {
       <i class="fa-solid fa-circle-check"></i> Status: <strong>PAID & CONFIRMED</strong>. Present this digital receipt or reference code at venue entrance.
     </div>
 
-    <!-- Booking Reference Badge -->
     <div class="booking-reference-badge">
       ${receipt.reference}
     </div>
 
-    <!-- Printable Receipt Card -->
     <div class="ticket-details-card" id="printableReceipt">
       <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem;">
         <div>
@@ -430,11 +435,10 @@ function initConfirmationPage() {
 
       <div class="detail-row" style="border-top: 1px solid var(--border-color); margin-top: 0.75rem; padding-top: 1rem;">
         <span class="detail-label" style="font-weight: 700; color: var(--text-main);">Total Amount Paid</span>
-        <span class="detail-value" style="color: #10B981; font-size: 1.25rem;">₱${receipt.totalAmount.toLocaleString()}</span>
+        <span class="detail-value" style="color: #10B981; font-size: 1.25rem;">₱${Number(receipt.totalAmount).toLocaleString()}</span>
       </div>
     </div>
 
-    <!-- Action Buttons -->
     <div class="confirmation-buttons">
       <button onclick="window.print()" class="btn btn-outline"><i class="fa-solid fa-print"></i> Print Receipt</button>
       <a href="profile.html" class="btn btn-secondary"><i class="fa-solid fa-clock-rotate-left"></i> My History</a>

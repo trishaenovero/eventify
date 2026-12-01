@@ -1,7 +1,6 @@
 /* ==========================================================================
    EVENTIFY - Authentication, Profile & Booking History JavaScript (auth.js)
-   Handles login, signup, forgot password temp email, profile edit, password change,
-   and rendering the customer's ticket reservation history
+   Supports both Customer and Admin accounts on login.html
    ========================================================================== */
 
 const EMAILJS_CONFIG = {
@@ -15,26 +14,63 @@ if (window.emailjs && EMAILJS_CONFIG.publicKey !== 'YOUR_EMAILJS_PUBLIC_KEY') {
 }
 
 function initializeDemoAccounts() {
-  if (!localStorage.getItem('eventify_users')) {
-    const demoUsers = [
-      {
-        id: 'usr-1',
-        name: 'Admin User',
-        username: 'admin',
-        email: 'admin@eventify.edu',
-        password: 'password123',
-        mustChangePassword: false
-      },
-      {
-        id: 'usr-2',
-        name: 'John Doe',
-        username: 'johndoe',
-        email: 'john@example.com',
-        password: 'password123',
-        mustChangePassword: false
-      }
-    ];
-    localStorage.setItem('eventify_users', JSON.stringify(demoUsers));
+  const defaultAccounts = [
+    {
+      id: 'adm-1',
+      name: 'Admin One',
+      username: 'admin1',
+      email: 'admin1@eventify.edu',
+      password: 'password123',
+      role: 'admin',
+      mustChangePassword: false
+    },
+    {
+      id: 'adm-2',
+      name: 'Admin Two',
+      username: 'admin2',
+      email: 'admin2@eventify.edu',
+      password: 'password123',
+      role: 'admin',
+      mustChangePassword: false
+    },
+    {
+      id: 'usr-1',
+      name: 'John Doe',
+      username: 'johndoe',
+      email: 'john@example.com',
+      password: 'password123',
+      role: 'customer',
+      mustChangePassword: false
+    }
+  ];
+
+  const existing = JSON.parse(localStorage.getItem('eventify_users'));
+  if (!existing || existing.length === 0) {
+    localStorage.setItem('eventify_users', JSON.stringify(defaultAccounts));
+    return;
+  }
+
+  // Ensure admin1 and admin2 exist even if user already had localStorage from earlier
+  let updated = false;
+  defaultAccounts.forEach(acc => {
+    const found = existing.some(
+      u => u.username.toLowerCase() === acc.username.toLowerCase() || u.email.toLowerCase() === acc.email.toLowerCase()
+    );
+    if (!found) {
+      existing.push(acc);
+      updated = true;
+    } else {
+      existing.forEach(u => {
+        if (!u.role) {
+          u.role = u.username.toLowerCase().startsWith('admin') ? 'admin' : 'customer';
+          updated = true;
+        }
+      });
+    }
+  });
+
+  if (updated) {
+    localStorage.setItem('eventify_users', JSON.stringify(existing));
   }
 }
 
@@ -95,7 +131,6 @@ function renderCustomerBookingHistory(user) {
   const allBookings = JSON.parse(localStorage.getItem('eventify_bookings')) || [];
   const userEmail = user.email.toLowerCase();
 
-  // Match bookings made while logged in as this user OR using this user's email
   const myBookings = allBookings.filter(b =>
     (b.userId && user.id && b.userId === user.id) ||
     (b.accountEmail && b.accountEmail.toLowerCase() === userEmail) ||
@@ -178,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupPasswordToggle('toggleNewPassword', 'newPassword', 'newEyeIcon');
   setupPasswordToggle('toggleConfirmNewPassword', 'confirmNewPassword', 'confirmNewEyeIcon');
 
-  // LOGIN
+  // LOGIN (Customer + Admin1 / Admin2)
   const loginForm = document.getElementById('loginForm');
   if (loginForm) {
     loginForm.addEventListener('submit', (e) => {
@@ -215,6 +250,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (matchedUser) {
         saveActiveUser(matchedUser);
+
+        if (matchedUser.role === 'admin') {
+          if (typeof addAdminLog === 'function') {
+            addAdminLog(`Admin "${matchedUser.name} (@${matchedUser.username})" logged in`);
+          }
+          showToast(`Welcome, ${matchedUser.name}! Redirecting to Admin Dashboard...`, 'success');
+          setTimeout(() => {
+            window.location.href = 'admin.html';
+          }, 1100);
+          return;
+        }
+
         if (matchedUser.mustChangePassword) {
           showToast('Signed in with temporary password. Please update it in your Profile.', 'success');
           setTimeout(() => {
@@ -227,7 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }, 1200);
         }
       } else {
-        showToast('Invalid email/username or password. Try admin / password123', 'error');
+        showToast('Invalid email/username or password. Try admin1 or johndoe with password123', 'error');
         identifierGroup.classList.add('error');
         passwordGroup.classList.add('error');
       }
@@ -312,6 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
         username: username.value.trim(),
         email: email.value.trim().toLowerCase(),
         password: password.value,
+        role: 'customer',
         mustChangePassword: false
       };
 
@@ -326,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // FORGOT PASSWORD (GENERATES TEMP PASSWORD + SENDS EMAIL)
+  // FORGOT PASSWORD
   const forgotForm = document.getElementById('forgotForm');
   if (forgotForm) {
     forgotForm.addEventListener('submit', async (e) => {
@@ -392,7 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // PROFILE PAGE (CHANGE INFORMATION, CHANGE PASSWORD & BOOKING HISTORY)
+  // PROFILE PAGE
   const profileInfoForm = document.getElementById('profileInfoForm');
   const changePasswordForm = document.getElementById('changePasswordForm');
 
@@ -490,7 +538,6 @@ document.addEventListener('DOMContentLoaded', () => {
           users[idx].email = newEmail;
           saveStoredUsers(users);
 
-          // Keep past bookings linked if user changed their email
           const allBookings = JSON.parse(localStorage.getItem('eventify_bookings')) || [];
           const updatedBookings = allBookings.map(b => {
             if ((b.userId && b.userId === users[idx].id) || (b.accountEmail && b.accountEmail.toLowerCase() === oldEmail)) {

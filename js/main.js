@@ -39,17 +39,39 @@ function updateNavbarAuthState() {
   const navAuthContainers = document.querySelectorAll('.nav-auth');
   const currentUser = JSON.parse(localStorage.getItem('eventify_current_user'));
 
+  // Ensure Admin Panel link appears in nav when an admin is logged in
+  document.querySelectorAll('#navLinks').forEach(nav => {
+    const existingAdminLink = nav.querySelector('a[href="admin.html"]');
+    const authDiv = nav.querySelector('.nav-auth');
+    if (currentUser && currentUser.role === 'admin') {
+      if (!existingAdminLink && authDiv) {
+        const link = document.createElement('a');
+        link.href = 'admin.html';
+        link.textContent = 'Admin Panel';
+        if (window.location.pathname.endsWith('admin.html')) {
+          link.classList.add('active');
+        }
+        nav.insertBefore(link, authDiv);
+      }
+    } else if (existingAdminLink) {
+      existingAdminLink.remove();
+    }
+  });
+
   navAuthContainers.forEach(container => {
     if (currentUser) {
       const initials = currentUser.name
         ? currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
         : 'U';
 
+      const targetPage = currentUser.role === 'admin' ? 'admin.html' : 'profile.html';
+      const badgeText = currentUser.role === 'admin' ? 'Admin' : 'Profile';
+
       container.innerHTML = `
         <div class="user-profile-menu">
-          <a href="profile.html" class="profile-nav-link" title="View / Edit Profile">
+          <a href="${targetPage}" class="profile-nav-link" title="${currentUser.name}">
             <span class="user-avatar-circle">${initials}</span>
-            <span class="profile-nav-label">Profile</span>
+            <span class="profile-nav-label">${badgeText}</span>
           </a>
           <button class="logout-btn" id="logoutBtnNav" title="Logout Account">
             <i class="fa-solid fa-right-from-bracket"></i> Logout
