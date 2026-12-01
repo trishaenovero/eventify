@@ -1,6 +1,6 @@
 /* ==========================================================================
    EVENTIFY - Main Stylesheet (style.css)
-   Theme: Deep Obsidian Galaxy, Consistent Typography Palette & Floating Particles
+   Theme: Deep Obsidian Galaxy, Box Outlines & Consistent Highlight Palette
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
@@ -11,16 +11,19 @@
   --bg-card: #0E0922;
   --accent-primary: #7C3AED;
   --accent-secondary: #4F46E5;
-  --accent-glow: #8B5CF6;
-  --highlight: #A78BFA;
+  --accent-cyan: #38BDF8;
+  --accent-mint: #34D399;
+  --highlight: #C4B5FD;
+  --highlight-strong: #A78BFA;
   --text-main: #F8FAFC;
-  --text-heading: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --border-color: rgba(139, 92, 246, 0.22);
-  --border-hover: rgba(167, 139, 250, 0.72);
-  --transition: all 0.28s ease;
-  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 16px 38px rgba(0, 0, 0, 0.75), 0 0 24px rgba(109, 40, 217, 0.28);
+  --text-heading: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --border-color: rgba(167, 139, 250, 0.42);
+  --border-hover: #C084FC;
+  --transition: all 0.25s ease;
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.8), 0 0 26px rgba(124, 58, 237, 0.32);
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
@@ -47,7 +50,7 @@ body:not(.admin-page) > *:not(#customerGalaxyLayer):not(.toast-container) {
   z-index: 1;
 }
 
-/* Deep Dark Galaxy Backdrop (kept subtle & dark so text stays super readable) */
+/* Deep Dark Galaxy Backdrop */
 .customer-galaxy-layer {
   position: fixed;
   inset: 0;
@@ -158,7 +161,7 @@ body:not(.admin-page) > *:not(#customerGalaxyLayer):not(.toast-container) {
   }
 }
 
-/* Consistent Font Style & Size Hierarchy */
+/* Consistent Font Style & Highlight Hierarchy */
 h1 {
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-weight: 800;
@@ -193,7 +196,7 @@ button, input, select, textarea {
   padding: 0 2rem;
 }
 
-/* Dark Glassy Cards on Customer Pages */
+/* Outlined Boxes & Highlight Accents on Customer Pages */
 body:not(.admin-page) .event-card,
 body:not(.admin-page) .category-card,
 body:not(.admin-page) .feature-card,
@@ -203,18 +206,23 @@ body:not(.admin-page) .profile-header-card,
 body:not(.admin-page) .filters-container,
 body:not(.admin-page) .details-sidebar,
 body:not(.admin-page) .confirmation-container {
-  background: linear-gradient(160deg, rgba(16, 11, 36, 0.9), rgba(7, 4, 18, 0.94)) !important;
+  background: linear-gradient(160deg, rgba(16, 11, 36, 0.92), rgba(7, 4, 18, 0.96)) !important;
   backdrop-filter: blur(12px);
-  border-color: rgba(139, 92, 246, 0.24);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(167, 139, 250, 0.1);
+  border: 1.5px solid rgba(167, 139, 250, 0.45);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.72),
+    0 0 18px rgba(124, 58, 237, 0.22);
 }
 
 body:not(.admin-page) .event-card:hover,
 body:not(.admin-page) .category-card:hover,
 body:not(.admin-page) .feature-card:hover {
   transform: translateY(-5px);
-  border-color: rgba(167, 139, 250, 0.72);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.8), 0 0 24px rgba(124, 58, 237, 0.32);
+  border-color: var(--accent-cyan);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.85),
+    0 0 24px rgba(56, 189, 248, 0.28),
+    0 0 18px rgba(167, 139, 250, 0.35);
 }
 
 /* Navigation Bar */
@@ -223,9 +231,9 @@ body:not(.admin-page) .feature-card:hover {
   top: 0;
   left: 0;
   width: 100%;
-  background-color: rgba(3, 2, 8, 0.84);
+  background-color: rgba(3, 2, 8, 0.88);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(139, 92, 246, 0.18);
+  border-bottom: 1px solid rgba(167, 139, 250, 0.28);
   z-index: 1000;
   transition: var(--transition);
 }
@@ -251,7 +259,9 @@ body:not(.admin-page) .feature-card:hover {
 }
 
 .logo span {
-  color: var(--highlight);
+  background: linear-gradient(90deg, #C4B5FD, #38BDF8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .nav-links {
@@ -268,11 +278,7 @@ body:not(.admin-page) .feature-card:hover {
 
 .nav-links a:hover,
 .nav-links a.active {
-  color: var(--text-main);
-}
-
-.nav-links a.active {
-  color: var(--highlight);
+  color: var(--accent-cyan);
 }
 
 .nav-auth {
@@ -300,34 +306,38 @@ body:not(.admin-page) .feature-card:hover {
 .btn-primary {
   background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
   color: #FFFFFF;
+  border: 1px solid rgba(196, 181, 253, 0.45);
   box-shadow: 0 4px 18px rgba(124, 58, 237, 0.45);
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 26px rgba(124, 58, 237, 0.68);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 8px 26px rgba(124, 58, 237, 0.65);
 }
 
 .btn-secondary {
   background-color: rgba(15, 10, 34, 0.92);
   color: var(--text-main);
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  border: 1px solid rgba(167, 139, 250, 0.42);
 }
 
 .btn-secondary:hover {
   background-color: rgba(24, 16, 54, 0.96);
-  border-color: var(--highlight);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
 }
 
 .btn-outline {
-  background-color: transparent;
+  background-color: rgba(14, 9, 34, 0.65);
   color: var(--text-main);
-  border: 1px solid rgba(139, 92, 246, 0.35);
+  border: 1.5px solid rgba(167, 139, 250, 0.55);
 }
 
 .btn-outline:hover {
-  border-color: var(--highlight);
-  color: var(--highlight);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
 }
 
 .btn-xs {
@@ -338,8 +348,8 @@ body:not(.admin-page) .feature-card:hover {
 
 .btn-danger-xs {
   background: rgba(239, 68, 68, 0.14);
-  color: #EF4444;
-  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #F87171;
+  border: 1px solid rgba(239, 68, 68, 0.45);
   padding: 0.45rem 0.75rem;
   font-size: 0.8rem;
   border-radius: var(--radius-sm);
@@ -360,13 +370,13 @@ body:not(.admin-page) .feature-card:hover {
   cursor: pointer;
 }
 
-/* Hero Section (Darker backdrop so white/violet headline pops cleanly) */
+/* Hero Section */
 .hero {
   padding: 10rem 0 6rem;
   position: relative;
   background:
-    radial-gradient(circle at 50% 18%, rgba(109, 40, 217, 0.2) 0%, transparent 55%),
-    linear-gradient(180deg, rgba(3, 2, 8, 0.35) 0%, rgba(3, 2, 8, 0.85) 100%);
+    radial-gradient(circle at 50% 18%, rgba(109, 40, 217, 0.22) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(3, 2, 8, 0.35) 0%, rgba(3, 2, 8, 0.88) 100%);
 }
 
 .hero-content {
@@ -379,7 +389,7 @@ body:not(.admin-page) .feature-card:hover {
   font-size: 3.45rem;
   line-height: 1.14;
   margin-bottom: 1.35rem;
-  background: linear-gradient(135deg, #FFFFFF 30%, #C4B5FD 100%);
+  background: linear-gradient(135deg, #FFFFFF 25%, #C4B5FD 68%, #67E8F9 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -414,6 +424,7 @@ section {
 .section-title h2 {
   font-size: 2.05rem;
   margin-bottom: 0.4rem;
+  color: var(--text-heading);
 }
 
 .section-title p {
@@ -430,7 +441,7 @@ section {
 
 .event-card {
   background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-md);
   overflow: hidden;
   transition: var(--transition);
@@ -442,6 +453,7 @@ section {
   position: relative;
   height: 195px;
   overflow: hidden;
+  border-bottom: 1px solid rgba(167, 139, 250, 0.35);
 }
 
 .event-card-img img {
@@ -459,14 +471,14 @@ section {
   position: absolute;
   top: 0.9rem;
   left: 0.9rem;
-  background-color: rgba(5, 3, 14, 0.88);
+  background-color: rgba(5, 3, 14, 0.92);
   backdrop-filter: blur(8px);
-  color: var(--highlight);
-  padding: 0.32rem 0.8rem;
+  color: var(--accent-cyan);
+  padding: 0.34rem 0.85rem;
   font-size: 0.74rem;
   font-weight: 600;
   border-radius: var(--radius-full);
-  border: 1px solid rgba(139, 92, 246, 0.35);
+  border: 1px solid rgba(56, 189, 248, 0.55);
 }
 
 .event-full-tag {
@@ -494,18 +506,20 @@ section {
   flex-wrap: wrap;
   gap: 0.8rem;
   font-size: 0.82rem;
-  color: var(--text-secondary);
+  color: var(--highlight);
+  font-weight: 500;
   margin-bottom: 0.65rem;
 }
 
 .event-meta i {
-  color: var(--highlight);
+  color: var(--accent-cyan);
 }
 
 .event-card-body h3 {
   font-size: 1.2rem;
   margin-bottom: 0.65rem;
   line-height: 1.35;
+  color: var(--text-heading);
 }
 
 .event-location {
@@ -517,33 +531,37 @@ section {
   gap: 0.5rem;
 }
 
+.event-location i {
+  color: var(--highlight-strong);
+}
+
 .event-card-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-top: auto;
   padding-top: 0.95rem;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid rgba(167, 139, 250, 0.28);
 }
 
 .event-price {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 700;
   font-size: 1.12rem;
-  color: var(--text-main);
+  color: var(--accent-cyan);
 }
 
 .event-price span {
   font-family: 'Inter', sans-serif;
   font-size: 0.78rem;
-  font-weight: 400;
-  color: var(--text-secondary);
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
 /* Connected Schedule Strip on Events Catalog */
 .schedule-strip {
   padding-top: 1rem;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid rgba(167, 139, 250, 0.3);
 }
 
 .schedule-strip-header {
@@ -553,7 +571,7 @@ section {
   margin-bottom: 0.75rem;
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--highlight);
+  color: var(--accent-cyan);
 }
 
 .schedule-chips-row {
@@ -564,8 +582,8 @@ section {
 }
 
 .schedule-date-chip {
-  background-color: rgba(9, 5, 24, 0.9);
-  border: 1px solid var(--border-color);
+  background-color: rgba(9, 5, 24, 0.92);
+  border: 1px solid rgba(167, 139, 250, 0.38);
   color: var(--text-main);
   padding: 0.5rem 0.9rem;
   border-radius: var(--radius-sm);
@@ -584,8 +602,9 @@ section {
 
 .schedule-date-chip:hover,
 .schedule-date-chip.active {
-  border-color: var(--highlight);
-  background: rgba(124, 58, 237, 0.24);
+  border-color: var(--accent-cyan);
+  background: rgba(124, 58, 237, 0.26);
+  color: var(--accent-cyan);
 }
 
 /* Categories Section */
@@ -597,7 +616,7 @@ section {
 
 .category-card {
   background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 1.85rem 1.35rem;
   text-align: center;
@@ -607,13 +626,14 @@ section {
 
 .category-icon {
   font-size: 2.25rem;
-  color: var(--highlight);
+  color: var(--accent-cyan);
   margin-bottom: 0.85rem;
 }
 
 .category-card h3 {
   font-size: 1.05rem;
   font-weight: 600;
+  color: var(--highlight);
 }
 
 /* Why Choose Us */
@@ -625,7 +645,7 @@ section {
 
 .feature-card {
   background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 1.85rem;
   transition: var(--transition);
@@ -634,20 +654,21 @@ section {
 .feature-icon {
   width: 48px;
   height: 48px;
-  background: rgba(124, 58, 237, 0.18);
-  border: 1px solid rgba(167, 139, 250, 0.32);
+  background: rgba(124, 58, 237, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.45);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.35rem;
-  color: var(--highlight);
+  color: var(--accent-cyan);
   margin-bottom: 1.25rem;
 }
 
 .feature-card h3 {
   font-size: 1.15rem;
   margin-bottom: 0.65rem;
+  color: var(--highlight);
 }
 
 .feature-card p {
@@ -657,8 +678,8 @@ section {
 
 /* CTA Banner */
 .cta-banner {
-  background: linear-gradient(135deg, rgba(109, 40, 217, 0.22), rgba(14, 9, 34, 0.95));
-  border: 1px solid rgba(167, 139, 250, 0.38);
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.24), rgba(14, 9, 34, 0.96));
+  border: 1.5px solid rgba(192, 132, 252, 0.55);
   border-radius: var(--radius-lg);
   padding: 3.75rem 2rem;
   text-align: center;
@@ -669,6 +690,7 @@ section {
 .cta-banner h2 {
   font-size: 2.3rem;
   margin-bottom: 0.85rem;
+  color: var(--text-main);
 }
 
 .cta-banner p {
@@ -680,7 +702,7 @@ section {
 /* Footer */
 footer {
   background-color: #05030C;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid rgba(167, 139, 250, 0.32);
   padding: 3.75rem 0 2rem;
 }
 
@@ -700,6 +722,7 @@ footer {
 .footer-col h4 {
   font-size: 1.05rem;
   margin-bottom: 1.15rem;
+  color: var(--highlight);
 }
 
 .footer-col ul li {
@@ -712,7 +735,7 @@ footer {
 }
 
 .footer-col ul li a:hover {
-  color: var(--highlight);
+  color: var(--accent-cyan);
 }
 
 .social-icons {
@@ -725,24 +748,25 @@ footer {
   width: 36px;
   height: 36px;
   background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(167, 139, 250, 0.42);
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-main);
+  color: var(--highlight);
 }
 
 .social-icons a:hover {
   background-color: var(--accent-primary);
-  border-color: var(--highlight);
+  border-color: var(--accent-cyan);
+  color: #fff;
 }
 
 .footer-bottom {
   text-align: center;
   padding-top: 1.75rem;
-  border-top: 1px solid var(--border-color);
-  color: var(--text-secondary);
+  border-top: 1px solid rgba(167, 139, 250, 0.25);
+  color: var(--text-muted);
   font-size: 0.86rem;
 }
 
@@ -754,16 +778,16 @@ footer {
 .form-label {
   display: block;
   font-size: 0.88rem;
-  font-weight: 500;
+  font-weight: 600;
   margin-bottom: 0.45rem;
-  color: var(--text-heading);
+  color: var(--highlight);
 }
 
 .form-control {
   width: 100%;
   padding: 0.82rem 0.95rem;
   background-color: rgba(6, 4, 15, 0.92);
-  border: 1px solid rgba(139, 92, 246, 0.26);
+  border: 1px solid rgba(167, 139, 250, 0.4);
   border-radius: var(--radius-sm);
   color: var(--text-main);
   font-size: 0.94rem;
@@ -772,12 +796,12 @@ footer {
 
 .form-control:focus {
   outline: none;
-  border-color: var(--highlight);
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
 }
 
 .error-message {
-  color: #EF4444;
+  color: #F87171;
   font-size: 0.8rem;
   margin-top: 0.35rem;
   display: none;
@@ -817,11 +841,11 @@ footer {
 }
 
 .toast.success {
-  border-color: #10B981;
+  border-color: var(--accent-mint);
 }
 
 .toast.success i {
-  color: #10B981;
+  color: var(--accent-mint);
 }
 
 .toast.error {
@@ -860,11 +884,11 @@ footer {
   padding: 0.28rem 0.72rem 0.28rem 0.28rem;
   border-radius: var(--radius-full);
   background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(167, 139, 250, 0.45);
 }
 
 .profile-nav-link:hover {
-  border-color: var(--highlight);
+  border-color: var(--accent-cyan);
 }
 
 .profile-nav-label {
@@ -888,7 +912,7 @@ footer {
 
 .logout-btn {
   background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(248, 113, 113, 0.45);
   color: #F87171;
   padding: 0.45rem 0.85rem;
   border-radius: var(--radius-sm);
@@ -902,7 +926,7 @@ footer {
 }
 
 .logout-btn:hover {
-  background-color: rgba(239, 68, 68, 0.14);
+  background-color: rgba(239, 68, 68, 0.16);
   border-color: #EF4444;
 }
 
@@ -913,7 +937,7 @@ footer {
 
 .profile-header-card {
   background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 1.85rem;
   display: flex;
@@ -935,6 +959,7 @@ footer {
   height: 64px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  border: 1.5px solid var(--accent-cyan);
   color: #fff;
   display: flex;
   align-items: center;
@@ -964,7 +989,7 @@ footer {
 
 .profile-section-card {
   background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 1.85rem;
 }
@@ -972,14 +997,14 @@ footer {
 .profile-section-card h3 {
   font-size: 1.2rem;
   margin-bottom: 1.4rem;
-  color: var(--text-heading);
+  color: var(--highlight);
   display: flex;
   align-items: center;
   gap: 0.55rem;
 }
 
 .profile-section-card h3 i {
-  color: var(--highlight);
+  color: var(--accent-cyan);
 }
 
 .profile-section-card .password-toggle {
@@ -990,7 +1015,7 @@ footer {
 
 .empty-history-box {
   background-color: rgba(6, 4, 15, 0.85);
-  border: 1px dashed rgba(139, 92, 246, 0.35);
+  border: 1.5px dashed rgba(167, 139, 250, 0.45);
   border-radius: var(--radius-md);
   padding: 2.4rem 1.5rem;
   text-align: center;
@@ -1003,8 +1028,8 @@ footer {
 }
 
 .history-item-card {
-  background-color: rgba(8, 5, 20, 0.9);
-  border: 1px solid var(--border-color);
+  background-color: rgba(8, 5, 20, 0.92);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 1.2rem;
   display: flex;
@@ -1016,7 +1041,7 @@ footer {
 }
 
 .history-item-card:hover {
-  border-color: var(--border-hover);
+  border-color: var(--accent-cyan);
 }
 
 .history-item-main {
@@ -1032,6 +1057,7 @@ footer {
   height: 76px;
   object-fit: cover;
   border-radius: var(--radius-sm);
+  border: 1px solid rgba(167, 139, 250, 0.35);
   flex-shrink: 0;
 }
 
@@ -1045,13 +1071,14 @@ footer {
 .history-ref-code {
   font-family: monospace;
   font-size: 0.84rem;
-  color: var(--highlight);
+  color: var(--accent-cyan);
   font-weight: 600;
 }
 
 .history-paid-badge {
-  background: rgba(16, 185, 129, 0.16);
-  color: #10B981;
+  background: rgba(52, 211, 153, 0.16);
+  color: var(--accent-mint);
+  border: 1px solid rgba(52, 211, 153, 0.4);
   padding: 0.15rem 0.55rem;
   border-radius: var(--radius-full);
   font-size: 0.72rem;
@@ -1459,8 +1486,8 @@ footer {
 }
 
 .payment-card {
-  background-color: rgba(8, 5, 20, 0.9);
-  border: 1px solid var(--border-color);
+  background-color: rgba(8, 5, 20, 0.92);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-sm);
   padding: 1rem;
   text-align: center;
@@ -1469,8 +1496,8 @@ footer {
 }
 
 .payment-card.active {
-  border-color: var(--highlight);
-  background: rgba(124, 58, 237, 0.22);
+  border-color: var(--accent-cyan);
+  background: rgba(124, 58, 237, 0.24);
 }
 
 .payment-card img {
@@ -1486,8 +1513,8 @@ footer {
 }
 
 .qr-code-box {
-  background-color: rgba(8, 5, 20, 0.9);
-  border: 1px solid var(--border-color);
+  background-color: rgba(8, 5, 20, 0.92);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-sm);
   padding: 1.5rem;
   text-align: center;

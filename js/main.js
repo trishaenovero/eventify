@@ -1,7 +1,7 @@
 /* ==========================================================================
    EVENTIFY - Main JavaScript (main.js)
    Global UI interactions, mobile menu toggle, toast notifications, auth navbar state,
-   and customer-only deep galaxy glow, floating particles & star specks
+   and customer-only galaxy particles & twinkling star specks
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -33,10 +33,10 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', () => {
     if (!navbar) return;
     if (window.scrollY > 50) {
-      navbar.style.backgroundColor = 'rgba(5, 3, 13, 0.94)';
-      navbar.style.boxShadow = '0 8px 32px rgba(124, 58, 237, 0.36)';
+      navbar.style.backgroundColor = 'rgba(3, 2, 8, 0.95)';
+      navbar.style.boxShadow = '0 6px 24px rgba(0, 0, 0, 0.72)';
     } else {
-      navbar.style.backgroundColor = 'rgba(5, 3, 13, 0.78)';
+      navbar.style.backgroundColor = 'rgba(3, 2, 8, 0.88)';
       navbar.style.boxShadow = 'none';
     }
   });
@@ -52,25 +52,23 @@ function initCustomerGalaxyEffects() {
   layer.className = 'customer-galaxy-layer';
   layer.setAttribute('aria-hidden', 'true');
 
-  // Deep saturated galaxy nebula clouds
   layer.innerHTML = `
     <span class="galaxy-nebula nebula-purple"></span>
     <span class="galaxy-nebula nebula-magenta"></span>
     <span class="galaxy-nebula nebula-blue"></span>
   `;
 
-  // Floating transparent galaxy particles (richer visibility)
-  const particleCount = 38;
+  const particleCount = 34;
   for (let i = 0; i < particleCount; i++) {
     const particle = document.createElement('span');
     particle.className = 'galaxy-particle';
 
-    const size = Math.floor(Math.random() * 15) + 6; // 6px - 20px
+    const size = Math.floor(Math.random() * 14) + 6;
     const left = (Math.random() * 100).toFixed(2);
-    const duration = (Math.random() * 11 + 9).toFixed(1);
+    const duration = (Math.random() * 12 + 10).toFixed(1);
     const delay = (Math.random() * -18).toFixed(1);
-    const drift = (Math.random() * 130 - 65).toFixed(0) + 'px';
-    const maxOpacity = (Math.random() * 0.45 + 0.32).toFixed(2);
+    const drift = (Math.random() * 120 - 60).toFixed(0) + 'px';
+    const maxOpacity = (Math.random() * 0.35 + 0.22).toFixed(2);
 
     particle.style.width = `${size}px`;
     particle.style.height = `${size}px`;
@@ -83,16 +81,15 @@ function initCustomerGalaxyEffects() {
     layer.appendChild(particle);
   }
 
-  // Twinkling galaxy star specks
-  const starCount = 52;
+  const starCount = 48;
   for (let s = 0; s < starCount; s++) {
     const star = document.createElement('span');
     star.className = 'galaxy-star';
 
-    const starSize = Math.floor(Math.random() * 3) + 2; // 2px - 4px
+    const starSize = Math.floor(Math.random() * 3) + 2;
     const top = (Math.random() * 100).toFixed(2);
     const left = (Math.random() * 100).toFixed(2);
-    const twinkleDur = (Math.random() * 3 + 1.8).toFixed(1);
+    const twinkleDur = (Math.random() * 3 + 2).toFixed(1);
     const twinkleDelay = (Math.random() * -4).toFixed(1);
 
     star.style.width = `${starSize}px`;
