@@ -1,6 +1,7 @@
 /* ==========================================================================
-   EVENTIFY - Authentication & Profile JavaScript (auth.js)
-   Handles login, signup, forgot password temp email, profile edit & password change
+   EVENTIFY - Authentication, Profile & Booking History JavaScript (auth.js)
+   Handles login, signup, forgot password temp email, profile edit, password change,
+   and rendering the customer's ticket reservation history
    ========================================================================== */
 
 const EMAILJS_CONFIG = {
@@ -84,6 +85,87 @@ async function sendTemporaryPasswordEmail(user, tempPassword) {
   });
 
   return { sent: true };
+}
+
+function renderCustomerBookingHistory(user) {
+  const container = document.getElementById('bookingHistoryContainer');
+  const countBadge = document.getElementById('bookingCountBadge');
+  if (!container) return;
+
+  const allBookings = JSON.parse(localStorage.getItem('eventify_bookings')) || [];
+  const userEmail = user.email.toLowerCase();
+
+  // Match bookings made while logged in as this user OR using this user's email
+  const myBookings = allBookings.filter(b =>
+    (b.userId && user.id && b.userId === user.id) ||
+    (b.accountEmail && b.accountEmail.toLowerCase() === userEmail) ||
+    (b.customerEmail && b.customerEmail.toLowerCase() === userEmail)
+  );
+
+  if (countBadge) {
+    countBadge.textContent = `${myBookings.length} Reservation${myBookings.length === 1 ? '' : 's'}`;
+  }
+
+  if (myBookings.length === 0) {
+    container.innerHTML = `
+      <div class="empty-history-box">
+        <i class="fa-solid fa-ticket" style="font-size: 2.25rem; color: var(--text-secondary); margin-bottom: 0.75rem;"></i>
+        <h4 style="font-size: 1.1rem; margin-bottom: 0.35rem;">No Ticket Reservations Yet</h4>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.25rem;">
+          Once you reserve tickets for an event, your official receipts will appear here.
+        </p>
+        <a href="events.html" class="btn btn-primary" style="padding: 0.6rem 1.25rem; font-size: 0.9rem;">
+          <i class="fa-solid fa-compass"></i> Explore Events
+        </a>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="history-list">
+      ${myBookings.map(booking => {
+        const formattedEventDate = new Date(booking.eventDate).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        });
+
+        return `
+          <div class="history-item-card">
+            <div class="history-item-main">
+              <img src="${booking.eventImage || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=400&q=80'}" alt="${booking.eventName}" class="history-event-thumb">
+              <div class="history-item-info">
+                <div class="history-ref-row">
+                  <span class="history-ref-code">${booking.reference}</span>
+                  <span class="history-paid-badge"><i class="fa-solid fa-check"></i> PAID</span>
+                </div>
+                <h4>${booking.eventName}</h4>
+                <p class="history-meta-line">
+                  <span><i class="fa-solid fa-calendar-days"></i> ${formattedEventDate}</span>
+                  <span><i class="fa-solid fa-location-dot"></i> ${booking.eventVenue}</span>
+                </p>
+                <p class="history-meta-line">
+                  <span><i class="fa-solid fa-ticket"></i> ${booking.ticketType} Pass (x${booking.quantity})</span>
+                  <span><i class="fa-solid fa-wallet"></i> ${booking.paymentMethod}</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="history-item-actions">
+              <div class="history-total">
+                <span style="font-size: 0.78rem; color: var(--text-secondary); display: block;">Total Paid</span>
+                <strong style="color: #10B981; font-size: 1.15rem;">₱${Number(booking.totalAmount).toLocaleString()}</strong>
+              </div>
+              <a href="confirmation.html?ref=${encodeURIComponent(booking.reference)}" class="btn btn-outline" style="padding: 0.55rem 1rem; font-size: 0.85rem;">
+                <i class="fa-solid fa-receipt"></i> View Receipt
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -296,21 +378,21 @@ document.addEventListener('DOMContentLoaded', () => {
         if (result.sent) {
           showToast(`Temporary password sent to ${users[userIndex].email}!`, 'success');
         } else {
-          showToast('Temporary password generated! Configure EmailJS keys in js/auth.js for live email sending.', 'success');
+          showToast('Temporary password generated! Use it to log in and change your password in Profile.', 'success');
         }
       } catch (err) {
         if (box && valEl) {
           valEl.textContent = tempPassword;
           box.style.display = 'block';
         }
-        showToast('Could not send email automatically; temporary password shown below.', 'error');
+        showToast('Temporary password generated! Use it to log in and update your password in Profile.', 'success');
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
     });
   }
 
-  // PROFILE PAGE (CHANGE INFORMATION & CHANGE PASSWORD)
+  // PROFILE PAGE (CHANGE INFORMATION, CHANGE PASSWORD & BOOKING HISTORY)
   const profileInfoForm = document.getElementById('profileInfoForm');
   const changePasswordForm = document.getElementById('changePasswordForm');
 
@@ -344,6 +426,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tempBanner) {
         tempBanner.style.display = user.mustChangePassword ? 'flex' : 'none';
       }
+      renderCustomerBookingHistory(user);
     }
 
     syncProfileUI(currentUser);
@@ -401,10 +484,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const idx = users.findIndex(u => u.email.toLowerCase() === currentUser.email.toLowerCase());
         if (idx !== -1) {
+          const oldEmail = users[idx].email.toLowerCase();
           users[idx].name = newName;
           users[idx].username = newUsername;
           users[idx].email = newEmail;
           saveStoredUsers(users);
+
+          // Keep past bookings linked if user changed their email
+          const allBookings = JSON.parse(localStorage.getItem('eventify_bookings')) || [];
+          const updatedBookings = allBookings.map(b => {
+            if ((b.userId && b.userId === users[idx].id) || (b.accountEmail && b.accountEmail.toLowerCase() === oldEmail)) {
+              return { ...b, accountEmail: newEmail };
+            }
+            return b;
+          });
+          localStorage.setItem('eventify_bookings', JSON.stringify(updatedBookings));
+
           currentUser = users[idx];
           saveActiveUser(currentUser);
           syncProfileUI(currentUser);

@@ -763,6 +763,107 @@ footer {
   margin-top: 0.95rem;
 }
 
+/* Booking History Cards in Profile */
+.empty-history-box {
+  background-color: var(--bg-secondary);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.history-item-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  transition: var(--transition);
+}
+
+.history-item-card:hover {
+  border-color: var(--border-hover);
+}
+
+.history-item-main {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  flex: 1;
+  min-width: 260px;
+}
+
+.history-event-thumb {
+  width: 82px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.history-ref-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.3rem;
+}
+
+.history-ref-code {
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: var(--highlight);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.history-paid-badge {
+  background: rgba(16, 185, 129, 0.18);
+  color: #10B981;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.history-item-info h4 {
+  font-size: 1.05rem;
+  margin-bottom: 0.35rem;
+}
+
+.history-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.2rem;
+}
+
+.history-meta-line i {
+  color: var(--accent-primary);
+  margin-right: 0.25rem;
+}
+
+.history-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.history-total {
+  text-align: right;
+}
+
 /* Online Payment Options & QR Code */
 .payment-methods-grid {
   display: grid;
@@ -831,5 +932,16 @@ footer {
 @media (max-width: 768px) {
   .payment-methods-grid {
     grid-template-columns: 1fr;
+  }
+
+  .history-item-actions {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .history-total {
+    text-align: left;
   }
 }

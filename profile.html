@@ -123,6 +123,23 @@
         </div>
       </div>
 
+      <!-- Ticket Reservation History & Receipts -->
+      <div class="profile-section-card" style="margin-top: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+          <h3 style="margin-bottom: 0;"><i class="fa-solid fa-ticket"></i> My Ticket Reservation History</h3>
+          <span id="bookingCountBadge" style="background: rgba(139, 92, 246, 0.15); color: var(--highlight); padding: 0.35rem 0.9rem; border-radius: var(--radius-full); font-size: 0.85rem; font-weight: 600;">
+            0 Reservations
+          </span>
+        </div>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">
+          Forgot to print or screenshot your ticket? View or print any of your official e-Receipts below.
+        </p>
+
+        <div id="bookingHistoryContainer">
+          <!-- Populated dynamically via auth.js -->
+        </div>
+      </div>
+
     </div>
   </section>
 

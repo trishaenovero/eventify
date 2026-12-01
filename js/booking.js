@@ -1,8 +1,16 @@
 /* ==========================================================================
    EVENTIFY - Booking & Payment JavaScript (booking.js)
    Handles ticket quantity adjustment, live price calculation, online payment options, 
-   QR code proof verification, and e-receipt confirmation
+   QR code proof verification, booking history storage, and e-receipt confirmation
    ========================================================================== */
+
+// Save a completed booking to user's history in localStorage
+function saveBookingToHistory(receiptData) {
+  const history = JSON.parse(localStorage.getItem('eventify_bookings')) || [];
+  history.unshift(receiptData); // Newest first
+  localStorage.setItem('eventify_bookings', JSON.stringify(history));
+  localStorage.setItem('eventify_last_booking', JSON.stringify(receiptData));
+}
 
 // Initialize Booking Page
 function initBookingPage() {
@@ -290,8 +298,13 @@ function initBookingPage() {
     const now = new Date();
     const paymentTimestamp = now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
+    const loggedUser = JSON.parse(localStorage.getItem('eventify_current_user'));
+
     const reservationReceiptData = {
       reference: bookingRef,
+      userId: loggedUser ? loggedUser.id : null,
+      accountEmail: loggedUser ? loggedUser.email.toLowerCase() : email.value.trim().toLowerCase(),
+      eventId: selectedEvent.id,
       eventName: selectedEvent.title,
       eventDate: selectedEvent.date,
       eventTime: selectedEvent.time,
@@ -309,7 +322,7 @@ function initBookingPage() {
       totalAmount: totalAmount
     };
 
-    localStorage.setItem('eventify_last_booking', JSON.stringify(reservationReceiptData));
+    saveBookingToHistory(reservationReceiptData);
 
     showToast('Payment verified! Generating official e-Receipt...', 'success');
     setTimeout(() => {
@@ -323,7 +336,18 @@ function initConfirmationPage() {
   const container = document.getElementById('confirmationContainer');
   if (!container) return;
 
-  const receipt = JSON.parse(localStorage.getItem('eventify_last_booking'));
+  // Support opening a specific receipt from Profile History via ?ref=EVT-2026-XXXXXX
+  const urlParams = new URLSearchParams(window.location.search);
+  const refParam = urlParams.get('ref');
+
+  let receipt = null;
+  if (refParam) {
+    const history = JSON.parse(localStorage.getItem('eventify_bookings')) || [];
+    receipt = history.find(item => item.reference === refParam);
+  }
+  if (!receipt) {
+    receipt = JSON.parse(localStorage.getItem('eventify_last_booking'));
+  }
 
   if (!receipt) {
     container.innerHTML = `
@@ -413,7 +437,7 @@ function initConfirmationPage() {
     <!-- Action Buttons -->
     <div class="confirmation-buttons">
       <button onclick="window.print()" class="btn btn-outline"><i class="fa-solid fa-print"></i> Print Receipt</button>
-      <a href="index.html" class="btn btn-secondary"><i class="fa-solid fa-house"></i> Home</a>
+      <a href="profile.html" class="btn btn-secondary"><i class="fa-solid fa-clock-rotate-left"></i> My History</a>
       <a href="events.html" class="btn btn-primary"><i class="fa-solid fa-compass"></i> Explore More Events</a>
     </div>
   `;
