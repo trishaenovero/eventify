@@ -1,6 +1,6 @@
 /* ==========================================================================
    EVENTIFY - Authentication Stylesheet (auth.css)
-   Used for login.html, signup.html, forgot-password.html
+   Used for login.html, signup.html, forgot-password.html with Galaxy Glow
    ========================================================================== */
 
 .auth-page {
@@ -8,18 +8,28 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 20%, rgba(139, 92, 246, 0.15) 0%, var(--bg-main) 70%);
+  background:
+    radial-gradient(circle at 25% 20%, rgba(147, 51, 234, 0.26) 0%, transparent 55%),
+    radial-gradient(circle at 75% 75%, rgba(79, 70, 229, 0.22) 0%, transparent 55%),
+    var(--bg-main);
   padding: 2rem 1rem;
+  position: relative;
 }
 
 .auth-container {
   width: 100%;
   max-width: 440px;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
+  background: linear-gradient(155deg, rgba(28, 19, 60, 0.82), rgba(15, 11, 34, 0.82)) !important;
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(216, 180, 254, 0.34);
   border-radius: var(--radius-lg);
   padding: 2.5rem;
-  box-shadow: var(--shadow-lg);
+  box-shadow:
+    0 20px 46px rgba(6, 4, 18, 0.65),
+    0 0 34px rgba(147, 51, 234, 0.32),
+    inset 0 1px 0 rgba(233, 213, 255, 0.16);
+  position: relative;
+  z-index: 2;
 }
 
 .auth-header {
@@ -36,6 +46,9 @@
 .auth-header h1 {
   font-size: 1.65rem;
   margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, #FFFFFF, #E9D5FF 70%, #93C5FD);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .auth-header p {
@@ -61,7 +74,7 @@
 }
 
 .password-toggle:hover {
-  color: var(--text-main);
+  color: #E9D5FF;
 }
 
 .auth-options {
@@ -85,7 +98,7 @@
 }
 
 .auth-options a {
-  color: var(--highlight);
+  color: #E9D5FF;
 }
 
 .auth-options a:hover {
@@ -106,7 +119,7 @@
 }
 
 .auth-footer-text a {
-  color: var(--highlight);
+  color: #E9D5FF;
   font-weight: 600;
 }
 

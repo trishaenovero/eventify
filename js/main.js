@@ -1,7 +1,7 @@
 /* ==========================================================================
    EVENTIFY - Main JavaScript (main.js)
    Global UI interactions, mobile menu toggle, toast notifications, auth navbar state,
-   and customer-only floating particles & ambient glow layer
+   and customer-only galaxy glow, floating particles & star specks
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (isAdminPage) {
     document.body.classList.add('admin-page');
   } else {
-    initCustomerAmbientEffects();
+    initCustomerGalaxyEffects();
   }
 
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
@@ -33,10 +33,10 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', () => {
     if (!navbar) return;
     if (window.scrollY > 50) {
-      navbar.style.backgroundColor = 'rgba(8, 11, 20, 0.92)';
-      navbar.style.boxShadow = '0 4px 24px rgba(139, 92, 246, 0.22)';
+      navbar.style.backgroundColor = 'rgba(9, 6, 22, 0.92)';
+      navbar.style.boxShadow = '0 6px 28px rgba(139, 92, 246, 0.28)';
     } else {
-      navbar.style.backgroundColor = 'rgba(8, 11, 20, 0.78)';
+      navbar.style.backgroundColor = 'rgba(9, 6, 22, 0.72)';
       navbar.style.boxShadow = 'none';
     }
   });
@@ -44,43 +44,65 @@ document.addEventListener('DOMContentLoaded', () => {
   updateNavbarAuthState();
 });
 
-function initCustomerAmbientEffects() {
-  if (document.getElementById('customerAmbientLayer')) return;
+function initCustomerGalaxyEffects() {
+  if (document.getElementById('customerGalaxyLayer')) return;
 
   const layer = document.createElement('div');
-  layer.id = 'customerAmbientLayer';
-  layer.className = 'customer-ambient-layer';
+  layer.id = 'customerGalaxyLayer';
+  layer.className = 'customer-galaxy-layer';
   layer.setAttribute('aria-hidden', 'true');
 
-  // Soft purple/blue glowing orbs
+  // Galaxy nebula glow clouds
   layer.innerHTML = `
-    <span class="glow-orb glow-orb-purple"></span>
-    <span class="glow-orb glow-orb-blue"></span>
-    <span class="glow-orb glow-orb-violet"></span>
+    <span class="galaxy-nebula nebula-purple"></span>
+    <span class="galaxy-nebula nebula-magenta"></span>
+    <span class="galaxy-nebula nebula-blue"></span>
   `;
 
-  // Transparent floating particles
-  const particleCount = 24;
+  // Floating transparent galaxy particles
+  const particleCount = 34;
   for (let i = 0; i < particleCount; i++) {
-    const dot = document.createElement('span');
-    dot.className = 'floating-particle';
+    const particle = document.createElement('span');
+    particle.className = 'galaxy-particle';
 
-    const size = Math.floor(Math.random() * 10) + 5; // 5px - 14px
-    const left = Math.random() * 100;
-    const duration = (Math.random() * 14 + 12).toFixed(1);
+    const size = Math.floor(Math.random() * 14) + 5; // 5px - 18px
+    const left = (Math.random() * 100).toFixed(2);
+    const duration = (Math.random() * 13 + 10).toFixed(1);
     const delay = (Math.random() * -18).toFixed(1);
-    const drift = (Math.random() * 90 - 45).toFixed(0) + 'px';
-    const opacity = (Math.random() * 0.25 + 0.12).toFixed(2);
+    const drift = (Math.random() * 120 - 60).toFixed(0) + 'px';
+    const maxOpacity = (Math.random() * 0.42 + 0.22).toFixed(2);
 
-    dot.style.width = `${size}px`;
-    dot.style.height = `${size}px`;
-    dot.style.left = `${left}%`;
-    dot.style.animationDuration = `${duration}s`;
-    dot.style.animationDelay = `${delay}s`;
-    dot.style.setProperty('--drift-x', drift);
-    dot.style.setProperty('--particle-opacity', opacity);
+    particle.style.width = `${size}px`;
+    particle.style.height = `${size}px`;
+    particle.style.left = `${left}%`;
+    particle.style.animationDuration = `${duration}s`;
+    particle.style.animationDelay = `${delay}s`;
+    particle.style.setProperty('--drift-x', drift);
+    particle.style.setProperty('--particle-opacity', maxOpacity);
 
-    layer.appendChild(dot);
+    layer.appendChild(particle);
+  }
+
+  // Twinkling galaxy stars
+  const starCount = 45;
+  for (let s = 0; s < starCount; s++) {
+    const star = document.createElement('span');
+    star.className = 'galaxy-star';
+
+    const starSize = Math.floor(Math.random() * 3) + 2; // 2px - 4px
+    const top = (Math.random() * 100).toFixed(2);
+    const left = (Math.random() * 100).toFixed(2);
+    const twinkleDur = (Math.random() * 3.5 + 2).toFixed(1);
+    const twinkleDelay = (Math.random() * -4).toFixed(1);
+
+    star.style.width = `${starSize}px`;
+    star.style.height = `${starSize}px`;
+    star.style.top = `${top}%`;
+    star.style.left = `${left}%`;
+    star.style.animationDuration = `${twinkleDur}s`;
+    star.style.animationDelay = `${twinkleDelay}s`;
+
+    layer.appendChild(star);
   }
 
   document.body.prepend(layer);
