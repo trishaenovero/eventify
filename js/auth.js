@@ -1,6 +1,7 @@
 /* ==========================================================================
    EVENTIFY - Authentication, Profile & Booking History JavaScript (auth.js)
-   Supports both Customer and Admin accounts on login.html
+   Supports Customer and Admin accounts on login.html, signup.html,
+   forgot-password.html, and profile.html
    ========================================================================== */
 
 const EMAILJS_CONFIG = {
@@ -11,6 +12,32 @@ const EMAILJS_CONFIG = {
 
 if (window.emailjs && EMAILJS_CONFIG.publicKey !== 'YOUR_EMAILJS_PUBLIC_KEY') {
   emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
+}
+
+function safeNotify(message, type = 'error') {
+  if (typeof showToast === 'function') {
+    showToast(message, type);
+  } else {
+    alert(message);
+  }
+}
+
+function setFieldError(groupEl, message) {
+  if (!groupEl) return;
+  groupEl.classList.add('error');
+  const errEl = groupEl.querySelector('.error-message');
+  if (errEl && message) {
+    errEl.textContent = message;
+  }
+}
+
+function clearFieldError(groupEl, defaultMessage) {
+  if (!groupEl) return;
+  groupEl.classList.remove('error');
+  const errEl = groupEl.querySelector('.error-message');
+  if (errEl && defaultMessage) {
+    errEl.textContent = defaultMessage;
+  }
 }
 
 function initializeDemoAccounts() {
@@ -44,8 +71,14 @@ function initializeDemoAccounts() {
     }
   ];
 
-  const existing = JSON.parse(localStorage.getItem('eventify_users'));
-  if (!existing || existing.length === 0) {
+  let existing = [];
+  try {
+    existing = JSON.parse(localStorage.getItem('eventify_users')) || [];
+  } catch (_) {
+    existing = [];
+  }
+
+  if (!Array.isArray(existing) || existing.length === 0) {
     localStorage.setItem('eventify_users', JSON.stringify(defaultAccounts));
     return;
   }
@@ -53,14 +86,16 @@ function initializeDemoAccounts() {
   let updated = false;
   defaultAccounts.forEach(acc => {
     const found = existing.some(
-      u => u.username.toLowerCase() === acc.username.toLowerCase() || u.email.toLowerCase() === acc.email.toLowerCase()
+      u =>
+        (u.username && u.username.toLowerCase() === acc.username.toLowerCase()) ||
+        (u.email && u.email.toLowerCase() === acc.email.toLowerCase())
     );
     if (!found) {
       existing.push(acc);
       updated = true;
     } else {
       existing.forEach(u => {
-        if (!u.role) {
+        if (!u.role && u.username) {
           u.role = u.username.toLowerCase().startsWith('admin') ? 'admin' : 'customer';
           updated = true;
         }
@@ -74,7 +109,11 @@ function initializeDemoAccounts() {
 }
 
 function getStoredUsers() {
-  return JSON.parse(localStorage.getItem('eventify_users')) || [];
+  try {
+    return JSON.parse(localStorage.getItem('eventify_users')) || [];
+  } catch (_) {
+    return [];
+  }
 }
 
 function saveStoredUsers(users) {
@@ -82,7 +121,11 @@ function saveStoredUsers(users) {
 }
 
 function getActiveUser() {
-  return JSON.parse(localStorage.getItem('eventify_current_user')) || null;
+  try {
+    return JSON.parse(localStorage.getItem('eventify_current_user')) || null;
+  } catch (_) {
+    return null;
+  }
 }
 
 function saveActiveUser(user) {
@@ -127,13 +170,19 @@ function renderCustomerBookingHistory(user) {
   const countBadge = document.getElementById('bookingCountBadge');
   if (!container) return;
 
-  const allBookings = JSON.parse(localStorage.getItem('eventify_bookings')) || [];
-  const userEmail = user.email.toLowerCase();
+  let allBookings = [];
+  try {
+    allBookings = JSON.parse(localStorage.getItem('eventify_bookings')) || [];
+  } catch (_) {
+    allBookings = [];
+  }
 
-  const myBookings = allBookings.filter(b =>
-    (b.userId && user.id && b.userId === user.id) ||
-    (b.accountEmail && b.accountEmail.toLowerCase() === userEmail) ||
-    (b.customerEmail && b.customerEmail.toLowerCase() === userEmail)
+  const userEmail = (user.email || '').toLowerCase();
+  const myBookings = allBookings.filter(
+    b =>
+      (b.userId && user.id && b.userId === user.id) ||
+      (b.accountEmail && b.accountEmail.toLowerCase() === userEmail) ||
+      (b.customerEmail && b.customerEmail.toLowerCase() === userEmail)
   );
 
   if (countBadge) {
@@ -158,52 +207,75 @@ function renderCustomerBookingHistory(user) {
 
   container.innerHTML = `
     <div class="history-list">
-      ${myBookings.map(booking => {
-        const formattedEventDate = new Date(booking.eventDate).toLocaleDateString('en-US', {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric'
-        });
+      ${myBookings
+        .map(booking => {
+          const formattedEventDate = new Date(booking.eventDate).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          });
 
-        return `
-          <div class="history-item-card">
-            <div class="history-item-main">
-              <img src="${booking.eventImage || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=400&q=80'}" alt="${booking.eventName}" class="history-event-thumb">
-              <div class="history-item-info">
-                <div class="history-ref-row">
-                  <span class="history-ref-code">${booking.reference}</span>
-                  <span class="history-paid-badge"><i class="fa-solid fa-check"></i> PAID</span>
+          return `
+            <div class="history-item-card">
+              <div class="history-item-main">
+                <img src="${booking.eventImage || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=400&q=80'}" alt="${booking.eventName}" class="history-event-thumb">
+                <div class="history-item-info">
+                  <div class="history-ref-row">
+                    <span class="history-ref-code">${booking.reference}</span>
+                    <span class="history-paid-badge"><i class="fa-solid fa-check"></i> PAID</span>
+                  </div>
+                  <h4>${booking.eventName}</h4>
+                  <p class="history-meta-line">
+                    <span><i class="fa-solid fa-calendar-days"></i> ${formattedEventDate}</span>
+                    <span><i class="fa-solid fa-location-dot"></i> ${booking.eventVenue}</span>
+                  </p>
+                  <p class="history-meta-line">
+                    <span><i class="fa-solid fa-ticket"></i> ${booking.ticketType} Pass (x${booking.quantity})</span>
+                    <span><i class="fa-solid fa-wallet"></i> ${booking.paymentMethod}</span>
+                  </p>
                 </div>
-                <h4>${booking.eventName}</h4>
-                <p class="history-meta-line">
-                  <span><i class="fa-solid fa-calendar-days"></i> ${formattedEventDate}</span>
-                  <span><i class="fa-solid fa-location-dot"></i> ${booking.eventVenue}</span>
-                </p>
-                <p class="history-meta-line">
-                  <span><i class="fa-solid fa-ticket"></i> ${booking.ticketType} Pass (x${booking.quantity})</span>
-                  <span><i class="fa-solid fa-wallet"></i> ${booking.paymentMethod}</span>
-                </p>
               </div>
-            </div>
 
-            <div class="history-item-actions">
-              <div class="history-total">
-                <span style="font-size: 0.78rem; color: var(--text-secondary); display: block;">Total Paid</span>
-                <strong style="color: #10B981; font-size: 1.15rem;">₱${Number(booking.totalAmount).toLocaleString()}</strong>
+              <div class="history-item-actions">
+                <div class="history-total">
+                  <span style="font-size: 0.78rem; color: var(--text-secondary); display: block;">Total Paid</span>
+                  <strong style="color: #10B981; font-size: 1.15rem;">₱${Number(booking.totalAmount).toLocaleString()}</strong>
+                </div>
+                <a href="confirmation.html?ref=${encodeURIComponent(booking.reference)}" class="btn btn-outline" style="padding: 0.55rem 1rem; font-size: 0.85rem;">
+                  <i class="fa-solid fa-receipt"></i> View Receipt
+                </a>
               </div>
-              <a href="confirmation.html?ref=${encodeURIComponent(booking.reference)}" class="btn btn-outline" style="padding: 0.55rem 1rem; font-size: 0.85rem;">
-                <i class="fa-solid fa-receipt"></i> View Receipt
-              </a>
             </div>
-          </div>
-        `;
-      }).join('')}
+          `;
+        })
+        .join('')}
     </div>
   `;
 }
 
+function setupPasswordToggle(buttonId, inputId, iconId) {
+  const btn = document.getElementById(buttonId);
+  const input = document.getElementById(inputId);
+  const icon = document.getElementById(iconId);
+
+  if (btn && input) {
+    btn.addEventListener('click', () => {
+      const showText = input.type === 'password';
+      input.type = showText ? 'text' : 'password';
+      if (icon) {
+        icon.classList.toggle('fa-eye', !showText);
+        icon.classList.toggle('fa-eye-slash', showText);
+      }
+    });
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-  initializeDemoAccounts();
+  try {
+    initializeDemoAccounts();
+  } catch (err) {
+    console.error('Demo account init warning:', err);
+  }
 
   setupPasswordToggle('toggleLoginPassword', 'loginPassword', 'loginEyeIcon');
   setupPasswordToggle('toggleSignupPassword', 'signupPassword', 'signupEyeIcon');
@@ -212,152 +284,215 @@ document.addEventListener('DOMContentLoaded', () => {
   setupPasswordToggle('toggleNewPassword', 'newPassword', 'newEyeIcon');
   setupPasswordToggle('toggleConfirmNewPassword', 'confirmNewPassword', 'confirmNewEyeIcon');
 
-  // LOGIN (Customer + Admin1 / Admin2)
+  // =========================================================================
+  // LOGIN FORM
+  // =========================================================================
   const loginForm = document.getElementById('loginForm');
   if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.setAttribute('novalidate', 'true');
+
+    const identifier = document.getElementById('loginIdentifier');
+    const password = document.getElementById('loginPassword');
+    const identifierGroup = document.getElementById('loginIdentifierGroup');
+    const passwordGroup = document.getElementById('loginPasswordGroup');
+
+    identifier?.addEventListener('input', () => clearFieldError(identifierGroup));
+    password?.addEventListener('input', () => clearFieldError(passwordGroup));
+
+    loginForm.addEventListener('submit', e => {
       e.preventDefault();
       let isValid = true;
 
-      const identifier = document.getElementById('loginIdentifier');
-      const password = document.getElementById('loginPassword');
-      const identifierGroup = document.getElementById('loginIdentifierGroup');
-      const passwordGroup = document.getElementById('loginPasswordGroup');
+      clearFieldError(identifierGroup, 'Please enter your email or username.');
+      clearFieldError(passwordGroup, 'Please enter your password.');
 
-      identifierGroup.classList.remove('error');
-      passwordGroup.classList.remove('error');
+      const idVal = identifier ? identifier.value.trim() : '';
+      const pwdVal = password ? password.value : '';
 
-      if (identifier.value.trim() === '') {
-        identifierGroup.classList.add('error');
+      if (!idVal) {
+        setFieldError(identifierGroup, 'Please enter your email or username.');
         isValid = false;
       }
 
-      if (password.value.trim() === '') {
-        passwordGroup.classList.add('error');
-        isValid = false;
-      }
-
-      if (!isValid) return;
-
-      const users = getStoredUsers();
-      const query = identifier.value.trim().toLowerCase();
-      const pwd = password.value;
-
-      const matchedUser = users.find(
-        u => (u.email.toLowerCase() === query || u.username.toLowerCase() === query) && u.password === pwd
-      );
-
-      if (matchedUser) {
-        saveActiveUser(matchedUser);
-
-        if (matchedUser.role === 'admin') {
-          if (typeof addAdminLog === 'function') {
-            addAdminLog(`Admin "${matchedUser.name} (@${matchedUser.username})" logged in`);
-          }
-          showToast(`Welcome, ${matchedUser.name}! Redirecting to Admin Dashboard...`, 'success');
-          setTimeout(() => {
-            window.location.href = 'admin.html';
-          }, 1100);
-          return;
-        }
-
-        if (matchedUser.mustChangePassword) {
-          showToast('Signed in with temporary password. Please update it in your Profile.', 'success');
-          setTimeout(() => {
-            window.location.href = 'profile.html?changePassword=1';
-          }, 1200);
-        } else {
-          showToast(`Welcome back, ${matchedUser.name}! Login successful.`, 'success');
-          setTimeout(() => {
-            window.location.href = 'index.html';
-          }, 1200);
-        }
-      } else {
-        showToast('Invalid email/username or password. Try admin1 or johndoe with password123', 'error');
-        identifierGroup.classList.add('error');
-        passwordGroup.classList.add('error');
-      }
-    });
-  }
-
-  // SIGN UP
-  const signupForm = document.getElementById('signupForm');
-  if (signupForm) {
-    signupForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      let isValid = true;
-
-      const name = document.getElementById('signupName');
-      const username = document.getElementById('signupUsername');
-      const email = document.getElementById('signupEmail');
-      const password = document.getElementById('signupPassword');
-      const confirmPassword = document.getElementById('signupConfirmPassword');
-      const termsCheckbox = document.getElementById('termsCheckbox');
-
-      const nameGroup = document.getElementById('signupNameGroup');
-      const usernameGroup = document.getElementById('signupUsernameGroup');
-      const emailGroup = document.getElementById('signupEmailGroup');
-      const passwordGroup = document.getElementById('signupPasswordGroup');
-      const confirmPasswordGroup = document.getElementById('signupConfirmPasswordGroup');
-      const termsGroup = document.getElementById('termsGroup');
-
-      [nameGroup, usernameGroup, emailGroup, passwordGroup, confirmPasswordGroup, termsGroup]
-        .forEach(g => g.classList.remove('error'));
-
-      if (name.value.trim() === '') {
-        nameGroup.classList.add('error');
-        isValid = false;
-      }
-
-      const users = getStoredUsers();
-      const uname = username.value.trim().toLowerCase();
-      const usernameExists = users.some(u => u.username.toLowerCase() === uname);
-
-      if (uname === '' || usernameExists) {
-        usernameGroup.classList.add('error');
-        if (usernameExists) {
-          usernameGroup.querySelector('.error-message').textContent = 'Username is already taken.';
-        }
-        isValid = false;
-      }
-
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      const emailVal = email.value.trim().toLowerCase();
-      const emailExists = users.some(u => u.email.toLowerCase() === emailVal);
-      if (!emailRegex.test(emailVal) || emailExists) {
-        emailGroup.classList.add('error');
-        if (emailExists) {
-          emailGroup.querySelector('.error-message').textContent = 'Email is already registered.';
-        }
-        isValid = false;
-      }
-
-      if (password.value.length < 6) {
-        passwordGroup.classList.add('error');
-        isValid = false;
-      }
-
-      if (confirmPassword.value !== password.value || confirmPassword.value === '') {
-        confirmPasswordGroup.classList.add('error');
-        isValid = false;
-      }
-
-      if (!termsCheckbox.checked) {
-        termsGroup.classList.add('error');
+      if (!pwdVal) {
+        setFieldError(passwordGroup, 'Please enter your password.');
         isValid = false;
       }
 
       if (!isValid) {
-        showToast('Please fix the errors in the registration form.', 'error');
+        safeNotify('Please fill in all required login fields.', 'error');
+        return;
+      }
+
+      const users = getStoredUsers();
+      const query = idVal.toLowerCase();
+
+      const matchedUser = users.find(
+        u =>
+          ((u.email && u.email.toLowerCase() === query) ||
+            (u.username && u.username.toLowerCase() === query)) &&
+          u.password === pwdVal
+      );
+
+      if (!matchedUser) {
+        setFieldError(identifierGroup, 'Invalid email/username or password.');
+        setFieldError(passwordGroup, 'Invalid email/username or password.');
+        safeNotify('Invalid credentials. Try johndoe or admin1 with password123.', 'error');
+        return;
+      }
+
+      saveActiveUser(matchedUser);
+
+      if (matchedUser.role === 'admin') {
+        if (typeof addAdminLog === 'function') {
+          addAdminLog(`Admin "${matchedUser.name} (@${matchedUser.username})" logged in`);
+        }
+        safeNotify(`Welcome, ${matchedUser.name}! Redirecting to Admin Dashboard...`, 'success');
+        setTimeout(() => {
+          window.location.href = 'admin.html';
+        }, 900);
+        return;
+      }
+
+      if (matchedUser.mustChangePassword) {
+        safeNotify('Signed in with temporary password. Please update it in your Profile.', 'success');
+        setTimeout(() => {
+          window.location.href = 'profile.html?changePassword=1';
+        }, 900);
+      } else {
+        safeNotify(`Welcome back, ${matchedUser.name}! Login successful.`, 'success');
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 900);
+      }
+    });
+  }
+
+  // =========================================================================
+  // SIGN UP FORM
+  // =========================================================================
+  const signupForm = document.getElementById('signupForm');
+  if (signupForm) {
+    signupForm.setAttribute('novalidate', 'true');
+
+    const name = document.getElementById('signupName');
+    const username = document.getElementById('signupUsername');
+    const email = document.getElementById('signupEmail');
+    const password = document.getElementById('signupPassword');
+    const confirmPassword = document.getElementById('signupConfirmPassword');
+    const termsCheckbox =
+      document.getElementById('termsCheckbox') ||
+      document.getElementById('agreeTerms') ||
+      signupForm.querySelector('input[type="checkbox"]');
+
+    const nameGroup = document.getElementById('signupNameGroup');
+    const usernameGroup = document.getElementById('signupUsernameGroup');
+    const emailGroup = document.getElementById('signupEmailGroup');
+    const passwordGroup = document.getElementById('signupPasswordGroup');
+    const confirmPasswordGroup = document.getElementById('signupConfirmPasswordGroup');
+    const termsGroup =
+      document.getElementById('termsGroup') ||
+      termsCheckbox?.closest('.form-group') ||
+      termsCheckbox?.parentElement;
+
+    name?.addEventListener('input', () => clearFieldError(nameGroup));
+    username?.addEventListener('input', () => clearFieldError(usernameGroup));
+    email?.addEventListener('input', () => clearFieldError(emailGroup));
+    password?.addEventListener('input', () => clearFieldError(passwordGroup));
+    confirmPassword?.addEventListener('input', () => clearFieldError(confirmPasswordGroup));
+    termsCheckbox?.addEventListener('change', () => {
+      if (termsCheckbox.checked) {
+        clearFieldError(termsGroup);
+      }
+    });
+
+    signupForm.addEventListener('submit', e => {
+      e.preventDefault();
+      let isValid = true;
+
+      clearFieldError(nameGroup, 'Full name is required.');
+      clearFieldError(usernameGroup, 'Username is required.');
+      clearFieldError(emailGroup, 'Please enter a valid email address.');
+      clearFieldError(passwordGroup, 'Password must be at least 6 characters.');
+      clearFieldError(confirmPasswordGroup, 'Passwords do not match.');
+      clearFieldError(termsGroup, 'You must agree to the Terms and Conditions.');
+
+      const fullNameVal = name ? name.value.trim() : '';
+      const unameVal = username ? username.value.trim() : '';
+      const emailVal = email ? email.value.trim().toLowerCase() : '';
+      const pwdVal = password ? password.value : '';
+      const confirmVal = confirmPassword ? confirmPassword.value : '';
+      const agreedToTerms = termsCheckbox ? Boolean(termsCheckbox.checked) : true;
+
+      if (!fullNameVal) {
+        setFieldError(nameGroup, 'Full name is required.');
+        isValid = false;
+      }
+
+      const users = getStoredUsers();
+      const unameLower = unameVal.toLowerCase();
+      const usernameExists = users.some(
+        u => u.username && u.username.toLowerCase() === unameLower
+      );
+
+      if (!unameVal) {
+        setFieldError(usernameGroup, 'Username is required.');
+        isValid = false;
+      } else if (usernameExists) {
+        setFieldError(usernameGroup, 'Username is already taken.');
+        isValid = false;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const emailExists = users.some(
+        u => u.email && u.email.toLowerCase() === emailVal
+      );
+
+      if (!emailVal || !emailRegex.test(emailVal)) {
+        setFieldError(emailGroup, 'Please enter a valid email address.');
+        isValid = false;
+      } else if (emailExists) {
+        setFieldError(emailGroup, 'Email is already registered.');
+        isValid = false;
+      }
+
+      if (!pwdVal) {
+        setFieldError(passwordGroup, 'Password is required.');
+        isValid = false;
+      } else if (pwdVal.length < 6) {
+        setFieldError(passwordGroup, 'Password must be at least 6 characters.');
+        isValid = false;
+      }
+
+      if (!confirmVal) {
+        setFieldError(confirmPasswordGroup, 'Please confirm your password.');
+        isValid = false;
+      } else if (confirmVal !== pwdVal) {
+        setFieldError(confirmPasswordGroup, 'Passwords do not match.');
+        isValid = false;
+      }
+
+      if (!agreedToTerms) {
+        setFieldError(termsGroup, 'Please check the Terms & Conditions box before creating an account.');
+        isValid = false;
+      }
+
+      if (!isValid) {
+        safeNotify(
+          !agreedToTerms
+            ? 'Please agree to the Terms & Conditions to create an account.'
+            : 'Please fix the highlighted fields in the form.',
+          'error'
+        );
         return;
       }
 
       const newUser = {
         id: 'usr-' + Date.now(),
-        name: name.value.trim(),
-        username: username.value.trim(),
-        email: email.value.trim().toLowerCase(),
-        password: password.value,
+        name: fullNameVal,
+        username: unameVal,
+        email: emailVal,
+        password: pwdVal,
         role: 'customer',
         mustChangePassword: false
       };
@@ -366,17 +501,21 @@ document.addEventListener('DOMContentLoaded', () => {
       saveStoredUsers(users);
       saveActiveUser(newUser);
 
-      showToast('Registration successful! Redirecting to home...', 'success');
+      safeNotify('Account created successfully! Redirecting...', 'success');
       setTimeout(() => {
         window.location.href = 'index.html';
-      }, 1200);
+      }, 900);
     });
   }
 
-  // FORGOT PASSWORD
+  // =========================================================================
+  // FORGOT PASSWORD FORM
+  // =========================================================================
   const forgotForm = document.getElementById('forgotForm');
   if (forgotForm) {
-    forgotForm.addEventListener('submit', async (e) => {
+    forgotForm.setAttribute('novalidate', 'true');
+
+    forgotForm.addEventListener('submit', async e => {
       e.preventDefault();
       const emailInput = document.getElementById('forgotEmail');
       const emailGroup = document.getElementById('forgotEmailGroup');
@@ -384,23 +523,23 @@ document.addEventListener('DOMContentLoaded', () => {
       const box = document.getElementById('tempPasswordBox');
       const valEl = document.getElementById('tempPasswordValue');
 
-      emailGroup.classList.remove('error');
+      clearFieldError(emailGroup, 'Please enter a valid email address.');
 
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      const emailVal = emailInput.value.trim().toLowerCase();
+      const emailVal = emailInput ? emailInput.value.trim().toLowerCase() : '';
 
-      if (!emailRegex.test(emailVal)) {
-        emailGroup.classList.add('error');
-        showToast('Please enter a valid email address.', 'error');
+      if (!emailVal || !emailRegex.test(emailVal)) {
+        setFieldError(emailGroup, 'Please enter a valid email address.');
+        safeNotify('Please enter a valid email address.', 'error');
         return;
       }
 
       const users = getStoredUsers();
-      const userIndex = users.findIndex(u => u.email.toLowerCase() === emailVal);
+      const userIndex = users.findIndex(u => u.email && u.email.toLowerCase() === emailVal);
 
       if (userIndex === -1) {
-        emailGroup.classList.add('error');
-        showToast('Email address not found in our records.', 'error');
+        setFieldError(emailGroup, 'Email address not found in our records.');
+        safeNotify('Email address not found in our records.', 'error');
         return;
       }
 
@@ -410,7 +549,7 @@ document.addEventListener('DOMContentLoaded', () => {
       saveStoredUsers(users);
 
       const active = getActiveUser();
-      if (active && active.email.toLowerCase() === emailVal) {
+      if (active && active.email && active.email.toLowerCase() === emailVal) {
         saveActiveUser(users[userIndex]);
       }
 
@@ -423,23 +562,25 @@ document.addEventListener('DOMContentLoaded', () => {
           box.style.display = 'block';
         }
         if (result.sent) {
-          showToast(`Temporary password sent to ${users[userIndex].email}!`, 'success');
+          safeNotify(`Temporary password sent to ${users[userIndex].email}!`, 'success');
         } else {
-          showToast('Temporary password generated! Use it to log in and change your password in Profile.', 'success');
+          safeNotify('Temporary password generated! Use it to log in and update Profile.', 'success');
         }
-      } catch (err) {
+      } catch (_) {
         if (box && valEl) {
           valEl.textContent = tempPassword;
           box.style.display = 'block';
         }
-        showToast('Temporary password generated! Use it to log in and update your password in Profile.', 'success');
+        safeNotify('Temporary password generated! Use it to log in and update Profile.', 'success');
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
     });
   }
 
+  // =========================================================================
   // PROFILE PAGE
+  // =========================================================================
   const profileInfoForm = document.getElementById('profileInfoForm');
   const changePasswordForm = document.getElementById('changePasswordForm');
 
@@ -461,7 +602,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function syncProfileUI(user) {
       const initials = user.name
-        ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+        ? user.name
+            .split(' ')
+            .map(n => n[0])
+            .join('')
+            .toUpperCase()
+            .slice(0, 2)
         : 'U';
 
       if (displayName) displayName.textContent = user.name;
@@ -479,7 +625,8 @@ document.addEventListener('DOMContentLoaded', () => {
     syncProfileUI(currentUser);
 
     if (profileInfoForm) {
-      profileInfoForm.addEventListener('submit', (e) => {
+      profileInfoForm.setAttribute('novalidate', 'true');
+      profileInfoForm.addEventListener('submit', e => {
         e.preventDefault();
         let isValid = true;
 
@@ -487,49 +634,58 @@ document.addEventListener('DOMContentLoaded', () => {
         const usernameGroup = document.getElementById('profileUsernameGroup');
         const emailGroup = document.getElementById('profileEmailGroup');
 
-        [nameGroup, usernameGroup, emailGroup].forEach(g => g.classList.remove('error'));
+        clearFieldError(nameGroup, 'Full name is required.');
+        clearFieldError(usernameGroup, 'Username is required.');
+        clearFieldError(emailGroup, 'Please enter a valid email.');
 
-        const newName = nameInput.value.trim();
-        const newUsername = usernameInput.value.trim();
-        const newEmail = emailInput.value.trim().toLowerCase();
+        const newName = nameInput ? nameInput.value.trim() : '';
+        const newUsername = usernameInput ? usernameInput.value.trim() : '';
+        const newEmail = emailInput ? emailInput.value.trim().toLowerCase() : '';
         const users = getStoredUsers();
 
         if (!newName) {
-          nameGroup.classList.add('error');
+          setFieldError(nameGroup, 'Full name is required.');
           isValid = false;
         }
 
         const usernameTaken = users.some(
-          u => u.email.toLowerCase() !== currentUser.email.toLowerCase() &&
-               u.username.toLowerCase() === newUsername.toLowerCase()
+          u =>
+            u.email &&
+            u.username &&
+            u.email.toLowerCase() !== currentUser.email.toLowerCase() &&
+            u.username.toLowerCase() === newUsername.toLowerCase()
         );
-        if (!newUsername || usernameTaken) {
-          usernameGroup.classList.add('error');
-          if (usernameTaken) {
-            usernameGroup.querySelector('.error-message').textContent = 'Username is already taken.';
-          }
+        if (!newUsername) {
+          setFieldError(usernameGroup, 'Username is required.');
+          isValid = false;
+        } else if (usernameTaken) {
+          setFieldError(usernameGroup, 'Username is already taken.');
           isValid = false;
         }
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const emailTaken = users.some(
-          u => u.email.toLowerCase() !== currentUser.email.toLowerCase() &&
-               u.email.toLowerCase() === newEmail
+          u =>
+            u.email &&
+            u.email.toLowerCase() !== currentUser.email.toLowerCase() &&
+            u.email.toLowerCase() === newEmail
         );
-        if (!emailRegex.test(newEmail) || emailTaken) {
-          emailGroup.classList.add('error');
-          if (emailTaken) {
-            emailGroup.querySelector('.error-message').textContent = 'Email is already used by another account.';
-          }
+        if (!newEmail || !emailRegex.test(newEmail)) {
+          setFieldError(emailGroup, 'Please enter a valid email.');
+          isValid = false;
+        } else if (emailTaken) {
+          setFieldError(emailGroup, 'Email is already used by another account.');
           isValid = false;
         }
 
         if (!isValid) {
-          showToast('Please fix the profile form errors.', 'error');
+          safeNotify('Please fix the profile form errors.', 'error');
           return;
         }
 
-        const idx = users.findIndex(u => u.email.toLowerCase() === currentUser.email.toLowerCase());
+        const idx = users.findIndex(
+          u => u.email && u.email.toLowerCase() === currentUser.email.toLowerCase()
+        );
         if (idx !== -1) {
           const oldEmail = users[idx].email.toLowerCase();
           users[idx].name = newName;
@@ -537,9 +693,18 @@ document.addEventListener('DOMContentLoaded', () => {
           users[idx].email = newEmail;
           saveStoredUsers(users);
 
-          const allBookings = JSON.parse(localStorage.getItem('eventify_bookings')) || [];
+          let allBookings = [];
+          try {
+            allBookings = JSON.parse(localStorage.getItem('eventify_bookings')) || [];
+          } catch (_) {
+            allBookings = [];
+          }
+
           const updatedBookings = allBookings.map(b => {
-            if ((b.userId && b.userId === users[idx].id) || (b.accountEmail && b.accountEmail.toLowerCase() === oldEmail)) {
+            if (
+              (b.userId && b.userId === users[idx].id) ||
+              (b.accountEmail && b.accountEmail.toLowerCase() === oldEmail)
+            ) {
               return { ...b, accountEmail: newEmail };
             }
             return b;
@@ -550,13 +715,14 @@ document.addEventListener('DOMContentLoaded', () => {
           saveActiveUser(currentUser);
           syncProfileUI(currentUser);
           if (typeof updateNavbarAuthState === 'function') updateNavbarAuthState();
-          showToast('Profile information updated!', 'success');
+          safeNotify('Profile information updated!', 'success');
         }
       });
     }
 
     if (changePasswordForm) {
-      changePasswordForm.addEventListener('submit', (e) => {
+      changePasswordForm.setAttribute('novalidate', 'true');
+      changePasswordForm.addEventListener('submit', e => {
         e.preventDefault();
         let isValid = true;
 
@@ -568,29 +734,38 @@ document.addEventListener('DOMContentLoaded', () => {
         const newPassGroup = document.getElementById('newPasswordGroup');
         const confirmNewPassGroup = document.getElementById('confirmNewPasswordGroup');
 
-        [currentPassGroup, newPassGroup, confirmNewPassGroup].forEach(g => g.classList.remove('error'));
+        clearFieldError(currentPassGroup, 'Current password is incorrect.');
+        clearFieldError(newPassGroup, 'New password must be at least 6 characters.');
+        clearFieldError(confirmNewPassGroup, 'Passwords do not match.');
 
         const users = getStoredUsers();
-        const idx = users.findIndex(u => u.email.toLowerCase() === currentUser.email.toLowerCase());
+        const idx = users.findIndex(
+          u => u.email && u.email.toLowerCase() === currentUser.email.toLowerCase()
+        );
         const latestUser = idx !== -1 ? users[idx] : currentUser;
 
-        if (currentPassInput.value !== latestUser.password) {
-          currentPassGroup.classList.add('error');
+        if (!currentPassInput || currentPassInput.value !== latestUser.password) {
+          setFieldError(currentPassGroup, 'Current password is incorrect.');
           isValid = false;
         }
 
-        if (newPassInput.value.length < 6) {
-          newPassGroup.classList.add('error');
+        if (!newPassInput || newPassInput.value.length < 6) {
+          setFieldError(newPassGroup, 'New password must be at least 6 characters.');
           isValid = false;
         }
 
-        if (confirmNewPassInput.value !== newPassInput.value || confirmNewPassInput.value === '') {
-          confirmNewPassGroup.classList.add('error');
+        if (
+          !confirmNewPassInput ||
+          !newPassInput ||
+          confirmNewPassInput.value !== newPassInput.value ||
+          confirmNewPassInput.value === ''
+        ) {
+          setFieldError(confirmNewPassGroup, 'Passwords do not match.');
           isValid = false;
         }
 
         if (!isValid) {
-          showToast('Please check your password fields.', 'error');
+          safeNotify('Please check your password fields.', 'error');
           return;
         }
 
@@ -602,32 +777,9 @@ document.addEventListener('DOMContentLoaded', () => {
           saveActiveUser(currentUser);
           syncProfileUI(currentUser);
           changePasswordForm.reset();
-          showToast('Password changed successfully!', 'success');
+          safeNotify('Password changed successfully!', 'success');
         }
       });
     }
   }
 });
-
-function setupPasswordToggle(buttonId, inputId, iconId) {
-  const btn = document.getElementById(buttonId);
-  const input = document.getElementById(inputId);
-  const icon = document.getElementById(iconId);
-
-  if (btn && input && icon) {
-    btn.addEventListener('click', () => {
-      if (input.type === 'password') {
-        input.type = 'text';
-        icon.classList.remove('fa-eye');
-        icon.classList.add('fa-eye-slash');
-      } else {
-        input.type = 'password';
-        icon.classList.remove('fa-eye-slash');
-        icon.classList.add('fa-eye');
-      }
-    });
-  }
-}
-```[cite: 24]
-
-Now you have the full `js/auth.js` alongside `js/main.js`, `css/style.css`, and `css/auth.css`. Want to check or tweak any of the other JS files (`js/events.js` or `js/booking.js`) next?

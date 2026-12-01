@@ -802,13 +802,18 @@ footer {
 
 .error-message {
   color: #F87171;
-  font-size: 0.8rem;
-  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  margin-top: 0.4rem;
   display: none;
 }
 
 .form-group.error .form-control {
-  border-color: #EF4444;
+  border-color: #F87171;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18);
+}
+
+.form-group.error .checkbox-label {
+  color: #F87171;
 }
 
 .form-group.error .error-message {
@@ -1576,3 +1581,6 @@ footer {
     text-align: left;
   }
 }
+```[cite: 29]
+
+Save this over your `css/style.css` file—everything is ready to go. Want to check any other file next?
